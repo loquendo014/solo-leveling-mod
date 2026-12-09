@@ -65,6 +65,7 @@ public final class Quests {
 
     private static void complete(ServerPlayerEntity p, PlayerData d) {
         d.questDone = 1;
+        d.dailyDone++;
         d.points += 3;
         p.setHealth(p.getMaxHealth());
         p.getHungerManager().setFoodLevel(20);

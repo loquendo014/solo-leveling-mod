@@ -40,6 +40,7 @@ public final class Market {
             ItemStack st = inv.getStack(i);
             if (st.isOf(ModItems.MANA_STONE)) gold += st.getCount() * 20;
             else if (st.isOf(ModItems.ESSENCE_STONE)) gold += st.getCount() * 250;
+            else if (st.isOf(ModItems.KAMISH_SCALE)) gold += st.getCount() * 1000;
             else continue;
             inv.setStack(i, ItemStack.EMPTY);
         }

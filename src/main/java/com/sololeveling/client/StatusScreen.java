@@ -14,7 +14,7 @@ public class StatusScreen extends Screen {
     private static final String[] STAT_INFO = {"daño", "vida máx.", "velocidad", "armadura/suerte", "maná"};
     private static final int[] STAT_IDX = {S.STR, S.VIT, S.AGI, S.PER, S.INT};
 
-    private static final int PW = 360, PH = 236;
+    private static final int PW = 360, PH = 258;
     private int left, top;
 
     public StatusScreen() {
@@ -25,6 +25,9 @@ public class StatusScreen extends Screen {
     protected void init() {
         left = (width - PW) / 2;
         top = (height - PH) / 2;
+        addDrawableChild(ButtonWidget.builder(Text.literal("Cambiar título"), b -> send(70)).dimensions(left + 12, top + 234, 100, 16).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Guardar ejército"), b -> send(71)).dimensions(left + 196, top + 234, 74, 16).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Invocar"), b -> send(72)).dimensions(left + 274, top + 234, 74, 16).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Tienda"), b -> {
             if (client != null) client.setScreen(new ShopScreen());
         }).dimensions(left + PW - 62, top + 5, 52, 14).build());
@@ -67,6 +70,12 @@ public class StatusScreen extends Screen {
 
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("⟦ ESTADO ⟧"), width / 2, top + 9, 0x55D8FF);
         ctx.drawTextWithShadow(textRenderer, "Oro: " + ClientData.get(S.GOLD), x, top + 9, 0xFFD700);
+        int ti = ClientData.get(S.TITLE);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(ti > 0 && ti <= S.TITLES.length ? "« " + S.TITLES[ti - 1] + " »" : "Sin título"),
+                width / 2, top + 19, 0xFFC83C);
+        ctx.drawTextWithShadow(textRenderer, "Títulos: " + Integer.bitCount(ClientData.get(S.TMASK)) + "/" + S.TITLES.length, x + 104, top + 238, 0x888888);
+        if (ClientData.get(S.STORED) > 0)
+            ctx.drawTextWithShadow(textRenderer, "Guardadas: " + ClientData.get(S.STORED), left + 196, top + 224, 0x9F6FD0);
         String name = client != null && client.player != null ? client.player.getName().getString() : "Jugador";
         ctx.drawTextWithShadow(textRenderer, "Nombre: " + name, x, top + 30, 0xFFFFFF);
         ctx.drawTextWithShadow(textRenderer, "Nivel: " + lvl, x, top + 42, 0xFFFFFF);

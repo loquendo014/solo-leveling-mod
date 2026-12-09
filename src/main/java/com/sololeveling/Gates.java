@@ -43,8 +43,8 @@ public final class Gates {
 
     private static final EntityType<?>[][] WAVES = {
             {EntityType.ZOMBIE, EntityType.ZOMBIE, EntityType.SKELETON, EntityType.SPIDER, EntityType.SILVERFISH},
-            {EntityType.HUSK, EntityType.SKELETON, EntityType.STRAY, EntityType.SPIDER, ModEntities.ANT},
-            {EntityType.VINDICATOR, EntityType.STRAY, EntityType.PILLAGER, ModEntities.ANT},
+            {EntityType.HUSK, ModEntities.LYCAN, EntityType.STRAY, EntityType.SPIDER, ModEntities.LYCAN},
+            {EntityType.VINDICATOR, ModEntities.LYCAN, EntityType.PILLAGER, ModEntities.ANT},
             {EntityType.WITHER_SKELETON, EntityType.VINDICATOR, ModEntities.ANT, EntityType.PILLAGER},
             {EntityType.WITHER_SKELETON, EntityType.PIGLIN_BRUTE, EntityType.BLAZE, EntityType.EVOKER},
             {ModEntities.ANT, ModEntities.ANT, EntityType.WITHER_SKELETON, EntityType.PIGLIN_BRUTE},
@@ -401,29 +401,31 @@ public final class Gates {
 
     private static void spawnBoss() {
         int r = gate.rank;
-        MobEntity m = spawnInArena(BOSS_TYPE[r], 0, 1);
+        boolean alt = r == 5 && RNG.nextBoolean();
+        String bossName = alt ? "Baran, Rey de los Demonios" : BOSS_NAME[r];
+        MobEntity m = spawnInArena(alt ? ModEntities.BARAN : BOSS_TYPE[r], 0, 1);
         if (m == null) return;
         EntityAttributeInstance hp = m.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH);
         if (hp != null) hp.setBaseValue(BOSS_HP[r]);
         EntityAttributeInstance sc = m.getAttributeInstance(EntityAttributes.GENERIC_SCALE);
-        if (sc != null) sc.setBaseValue(BOSS_SCALE[r]);
+        if (sc != null) sc.setBaseValue(alt ? 1.5 : BOSS_SCALE[r]);
         EntityAttributeInstance kb = m.getAttributeInstance(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE);
         if (kb != null) kb.setBaseValue(0.8);
         buff(m, 0, 0.5 + ATK_MUL[r]);
         m.setHealth(m.getMaxHealth());
         m.addCommandTag("sl_boss");
-        m.setCustomName(Text.literal(BOSS_NAME[r]).formatted(RANK_FMT[r], Formatting.BOLD));
+        m.setCustomName(Text.literal(bossName).formatted(RANK_FMT[r], Formatting.BOLD));
         m.setCustomNameVisible(true);
         m.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, StatusEffectInstance.INFINITE, 0, true, false));
         gate.boss = m.getUuid();
         gate.mobs.add(m.getUuid());
-        gate.bar.setName(Text.literal("☠ ").formatted(Formatting.DARK_RED).append(Text.literal(BOSS_NAME[r]).formatted(RANK_FMT[r], Formatting.BOLD))
+        gate.bar.setName(Text.literal("☠ ").formatted(Formatting.DARK_RED).append(Text.literal(bossName).formatted(RANK_FMT[r], Formatting.BOLD))
                 .append(Text.literal(" ☠").formatted(Formatting.DARK_RED)));
         gate.bar.setColor(BossBar.Color.RED);
         gate.bar.setPercent(1f);
         for (ServerPlayerEntity p : inside()) {
             Fx.title(p, Text.literal("⚠ JEFE DE LA MAZMORRA ⚠").formatted(Formatting.DARK_RED, Formatting.BOLD),
-                    Text.literal(BOSS_NAME[r]).formatted(RANK_FMT[r]), 5, 50, 15);
+                    Text.literal(bossName).formatted(RANK_FMT[r]), 5, 50, 15);
             Fx.sound(p, SoundEvents.ENTITY_ENDER_DRAGON_GROWL, 0.8f, 0.7f);
         }
         gate.dw.spawnParticles(ParticleTypes.LARGE_SMOKE, m.getX(), m.getY() + 1, m.getZ(), 60, 0.8, 1, 0.8, 0.05);

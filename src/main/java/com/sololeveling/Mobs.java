@@ -36,8 +36,8 @@ public final class Mobs {
     private static final Random RNG = new Random();
     private static final EntityType<?>[][] PACKS = {
             {EntityType.ZOMBIE, EntityType.SILVERFISH},
-            {EntityType.ZOMBIE, EntityType.SPIDER, EntityType.SILVERFISH},
-            {EntityType.STRAY, ModEntities.ANT, EntityType.VINDICATOR},
+            {EntityType.ZOMBIE, ModEntities.LYCAN, EntityType.SILVERFISH},
+            {ModEntities.LYCAN, ModEntities.ANT, EntityType.VINDICATOR},
             {ModEntities.ANT, EntityType.WITHER_SKELETON, EntityType.PIGLIN_BRUTE},
             {EntityType.WITHER_SKELETON, EntityType.PIGLIN_BRUTE, EntityType.BLAZE},
             {ModEntities.ANT, ModEntities.BLOOD_KNIGHT, ModEntities.CERBERUS},
@@ -157,6 +157,32 @@ public final class Mobs {
         w.spawnEntity(tr);
         Fx.msg(p, Text.literal("Un Mercader de la Asociación ha llegado cerca de ti. Acepta piedras de maná y de esencia.").formatted(Formatting.GOLD));
         Fx.sound(p, SoundEvents.ENTITY_WANDERING_TRADER_YES, 1f, 1f);
+    }
+
+    public static boolean summonKamish(ServerPlayerEntity p) {
+        ServerWorld w = p.getServerWorld();
+        if (Gates.isDungeon(w)) return false;
+        double a = RNG.nextDouble() * Math.PI * 2;
+        int x = (int) Math.floor(p.getX() + Math.cos(a) * 18), z = (int) Math.floor(p.getZ() + Math.sin(a) * 18);
+        int y = w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+        if (Math.abs(y - p.getY()) > 25) y = (int) p.getY();
+        SlMob k = ModEntities.KAMISH.create(w);
+        if (k == null) return false;
+        k.refreshPositionAndAngles(x + 0.5, y, z + 0.5, 0, 0);
+        k.initialize(w, w.getLocalDifficulty(k.getBlockPos()), SpawnReason.EVENT, null);
+        k.setPersistent();
+        k.addCommandTag("sl_boss");
+        k.setCustomName(Text.literal("Kamish, el Dragón Calamidad").formatted(Formatting.GOLD, Formatting.BOLD));
+        k.setCustomNameVisible(true);
+        k.setTarget(p);
+        w.spawnEntity(k);
+        w.spawnParticles(net.minecraft.particle.ParticleTypes.EXPLOSION_EMITTER, x, y + 2, z, 3, 2, 2, 2, 0);
+        for (ServerPlayerEntity o : w.getPlayers()) {
+            Fx.title(o, Text.literal("KAMISH HA DESPERTADO").formatted(Formatting.DARK_RED, Formatting.BOLD),
+                    Text.literal("El dragón que arrasó continentes").formatted(Formatting.GOLD), 10, 80, 20);
+            Fx.sound(o, SoundEvents.ENTITY_ENDER_DRAGON_GROWL, 1f, 0.5f);
+        }
+        return true;
     }
 
     private Mobs() {}

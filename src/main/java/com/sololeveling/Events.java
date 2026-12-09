@@ -58,6 +58,21 @@ public final class Events {
         boolean boss = tags.contains("sl_boss");
 
         if (entity instanceof Monster) {
+            d.kills++;
+            if (boss) d.bossKills++;
+            if (type == ModEntities.KAMISH) {
+                entity.dropItem(ModItems.ALL.get("kamish_wrath"));
+                entity.dropStack(new ItemStack(ModItems.KAMISH_SCALE, 4));
+                entity.dropStack(new ItemStack(ModItems.ESSENCE_STONE, 5));
+                entity.dropStack(new ItemStack(ModItems.POWER_FRAGMENT, 3));
+                d.gold += 20000;
+                player.getServer().getPlayerManager().broadcast(Fx.sys().append(player.getDisplayName().copy().formatted(Formatting.WHITE))
+                        .append(Text.literal(" ha matado a Kamish, el Dragón Calamidad.").formatted(Formatting.GOLD).styled(s -> s.withBold(false))), false);
+            } else if (type == ModEntities.BARAN && w.getRandom().nextInt(100) < 35) {
+                entity.dropItem(ModItems.ALL.get(ModItems.MONARCH_SET[w.getRandom().nextInt(4)]));
+            } else if (type == ModEntities.BLOOD_KNIGHT && boss && w.getRandom().nextBoolean()) {
+                entity.dropItem(ModItems.ALL.get(ModItems.KNIGHT_SET[w.getRandom().nextInt(4)]));
+            }
             boolean magic = tags.contains("sl_gate_mob") || tags.contains("sl_magic");
             int xp = 12 + d.level / 4;
             if (!direct) xp = xp * 2 / 3;

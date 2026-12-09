@@ -10,6 +10,8 @@ import net.minecraft.text.Text;
 
 public class ShopScreen extends Screen {
     private static final int PW = 330, ROW = 15;
+    private static final int PER = 10;
+    private static int page = 0;
     private int left, top, ph;
 
     public ShopScreen() {
@@ -22,14 +24,24 @@ public class ShopScreen extends Screen {
 
     @Override
     protected void init() {
-        ph = 28 + S.SHOP_ID.length * ROW + 28;
+        int pages = (S.SHOP_ID.length + PER - 1) / PER;
+        page = Math.max(0, Math.min(page, pages - 1));
+        ph = 28 + PER * ROW + 28;
         left = (width - PW) / 2;
         top = (height - ph) / 2;
-        for (int i = 0; i < S.SHOP_ID.length; i++) {
+        for (int i = page * PER; i < Math.min(S.SHOP_ID.length, page * PER + PER); i++) {
             final int idx = i;
             addDrawableChild(ButtonWidget.builder(Text.literal("Comprar"), b -> send(30 + idx))
-                    .dimensions(left + PW - 62, top + 26 + i * ROW, 52, 13).build());
+                    .dimensions(left + PW - 62, top + 26 + (i - page * PER) * ROW, 52, 13).build());
         }
+        addDrawableChild(ButtonWidget.builder(Text.literal("◀"), b -> {
+            page--;
+            clearAndInit();
+        }).dimensions(left + 206, top + ph - 22, 20, 16).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("▶"), b -> {
+            page++;
+            clearAndInit();
+        }).dimensions(left + 228, top + ph - 22, 20, 16).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Vender piedras de maná y esencia"), b -> send(60))
                 .dimensions(left + 10, top + ph - 22, 190, 16).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Estado"), b -> {
@@ -55,8 +67,8 @@ public class ShopScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer, "⟦ TIENDA DEL SISTEMA ⟧", left + 10, top + 9, 0xFFC83C);
         String g = "Oro: " + gold;
         ctx.drawTextWithShadow(textRenderer, g, left + PW - 10 - textRenderer.getWidth(g), top + 9, 0xFFD700);
-        for (int i = 0; i < S.SHOP_ID.length; i++) {
-            int y = top + 29 + i * ROW;
+        for (int i = page * PER; i < Math.min(S.SHOP_ID.length, page * PER + PER); i++) {
+            int y = top + 29 + (i - page * PER) * ROW;
             boolean ok = lvl >= S.SHOP_LEVEL[i];
             ctx.drawTextWithShadow(textRenderer, S.SHOP_NAME[i], left + 10, y, ok ? 0xFFFFFF : 0x666666);
             ctx.drawTextWithShadow(textRenderer, "Nv." + S.SHOP_LEVEL[i], left + 178, y, ok ? 0x888888 : 0xFF5555);

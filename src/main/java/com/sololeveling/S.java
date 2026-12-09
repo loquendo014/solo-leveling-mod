@@ -7,7 +7,7 @@ public final class S {
             MANA = 9, MMAX = 10, RANK = 11,
             QDIST = 12, QKILL = 13, QJUMP = 14, QDONE = 15,
             SHAD = 16, SHADMAX = 17, CD = 18, // CD .. CD+6
-            HP = 25, GOLD = 26, STAGE = 27, SPROG = 28, EM_LEFT = 29, EM_PROG = 30, EM_TARGET = 31, BTYPE = 32, BPROG = 33, BTARGET = 34, SIDE = 35, SIZE = 36;
+            HP = 25, GOLD = 26, STAGE = 27, SPROG = 28, EM_LEFT = 29, EM_PROG = 30, EM_TARGET = 31, BTYPE = 32, BPROG = 33, BTARGET = 34, SIDE = 35, TITLE = 36, TMASK = 37, STORED = 38, SIZE = 39;
 
     // Objetivos de la misión diaria
     public static final int Q_DIST = 1000, Q_KILL = 20, Q_JUMP = 100;
@@ -41,15 +41,25 @@ public final class S {
 
     // Tienda del Sistema
     public static final String[] SHOP_ID = {"health_potion", "mana_potion", "elixir", "return_stone", "gate_key", "random_box",
-            "power_fragment", "kasaka_fang", "knight_killer", "baruka_dagger", "demon_king_dagger", "kamish_wrath"};
+            "power_fragment", "kasaka_fang", "knight_killer", "baruka_dagger", "demon_king_dagger", "kamish_wrath",
+            "red_knight_helmet", "red_knight_chestplate", "red_knight_leggings", "red_knight_boots",
+            "monarch_helmet", "monarch_chestplate", "monarch_leggings", "monarch_boots", "kamish_seal"};
     public static final String[] SHOP_NAME = {"Poción de Curación", "Poción de Maná", "Elixir de la Vida", "Piedra de Retorno",
             "Llave de Mazmorra", "Caja Aleatoria", "Fragmento de Poder", "Colmillo Venenoso de Kasaka", "Asesina de Caballeros",
-            "Daga de Baruka", "Daga del Rey Demonio", "Ira de Kamish"};
-    public static final int[] SHOP_PRICE = {40, 40, 400, 120, 250, 150, 1500, 600, 1800, 4500, 12000, 40000};
-    public static final int[] SHOP_LEVEL = {1, 1, 10, 1, 5, 1, 10, 5, 20, 40, 60, 90};
+            "Daga de Baruka", "Daga del Rey Demonio", "Ira de Kamish",
+            "Yelmo del Caballero Rojo", "Coraza del Caballero Rojo", "Grebas del Caballero Rojo", "Botas del Caballero Rojo",
+            "Yelmo del Monarca", "Coraza del Monarca", "Grebas del Monarca", "Botas del Monarca", "Sello de Kamish"};
+    public static final int[] SHOP_PRICE = {40, 40, 400, 120, 250, 150, 1500, 600, 1800, 4500, 12000, 40000,
+            3000, 4500, 4000, 2500, 15000, 22000, 18000, 12000, 20000};
+    public static final int[] SHOP_LEVEL = {1, 1, 10, 1, 5, 1, 10, 5, 20, 40, 60, 90,
+            40, 40, 40, 40, 90, 90, 90, 90, 80};
 
     public static final String[] BOUNTY_NAMES = {"Zombis", "Esqueletos", "Arañas", "Creepers", "Endermen", "Brujas",
             "Hormigas Mutantes", "Saqueadores", "Blazes", "Esqueletos Wither"};
+
+    public static final String[] TITLES = {"Lobo Asesino", "Matademonios", "El que Superó la Adversidad", "Rey de los Muertos", "Monarca de las Sombras"};
+    public static final String[] TITLE_REQ = {"Derrota 100 monstruos: +2 daño", "Derrota 5 jefes: +4 armadura",
+            "Completa 5 misiones diarias: +6 vida", "Extrae 10 sombras: +velocidad", "Alcanza el nivel 100: +4 daño y +4 armadura"};
 
     private S() {}
 }

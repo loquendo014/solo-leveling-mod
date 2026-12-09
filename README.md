@@ -49,3 +49,12 @@ Conviértete en el **Jugador**. Mod de Fabric para Minecraft 1.21.1 inspirado en
 - **Estructuras** que aparecen mientras exploras: Puesto de la Asociación de Cazadores (con NPCs), Ruinas de Mazmorra (generador de monstruos y cofres), Torre de Vigilancia (centinelas y botín) y Santuario de la Estatua (pisa el altar para iniciar la Prueba del Santuario). `/sistema estructuras` lista las cercanas.
 - **NPCs** (clic derecho): Presidente Go Gun-Hee (contratos de caza), Yoo Jin-Ho (comerciante), Cha Hae-In (cadena de 7 misiones secundarias) y Maestro Herrero (repara y afila hasta Afilado X).
 - **Contratos de caza** con seguimiento en el HUD y recompensas extra cada 5 contratos.
+
+## Novedades 1.4
+- **Kamish, el Dragón Calamidad**: jefe mundial con modelo 3D (alas, cuello y cola animados), barra de jefe, aliento de fuego, ráfaga de alas y rugido. Se invoca con el **Sello de Kamish** (Tienda, nivel 80). Suelta la Ira de Kamish, escamas, esencias y fragmentos.
+- **Baran, Rey de los Demonios**: jefe alternativo de las Puertas de rango S; lanza rayos y te atrae con su látigo.
+- **Lobo Colmillo de Acero**: nuevo monstruo en manadas y mazmorras D/C.
+- **Armaduras**: conjunto del Caballero Rojo (Resistencia + Velocidad) y conjunto del **Monarca** (Fuerza II, visión nocturna, maná extra y potencia a tu ejército). Botín de Igris/Baran o Tienda.
+- **Almacén de sombras**: guarda tu ejército dentro de tu sombra e invócalo donde quieras (Ventana de Estado).
+- **Títulos** con bonificaciones: Lobo Asesino, Matademonios, El que Superó la Adversidad, Rey de los Muertos y Monarca de las Sombras.
+- La Tienda ahora tiene páginas.

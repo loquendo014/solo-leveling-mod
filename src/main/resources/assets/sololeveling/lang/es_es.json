@@ -32,5 +32,21 @@
   "entity.sololeveling.stone_golem": "Coloso de Piedra",
   "item.sololeveling.stone_golem_spawn_egg": "Huevo de Coloso de Piedra",
   "entity.sololeveling.blood_knight": "Caballero Rojo Sangre",
-  "item.sololeveling.blood_knight_spawn_egg": "Huevo de Caballero Rojo Sangre"
+  "item.sololeveling.blood_knight_spawn_egg": "Huevo de Caballero Rojo Sangre",
+  "item.sololeveling.kamish_scale": "Escama de Kamish",
+  "item.sololeveling.kamish_seal": "Sello de Kamish",
+  "entity.sololeveling.lycan": "Lobo Colmillo de Acero",
+  "entity.sololeveling.baran": "Baran, Rey de los Demonios",
+  "entity.sololeveling.kamish": "Kamish",
+  "item.sololeveling.lycan_spawn_egg": "Huevo de Lobo Colmillo de Acero",
+  "item.sololeveling.baran_spawn_egg": "Huevo de Baran",
+  "item.sololeveling.kamish_spawn_egg": "Huevo de Kamish",
+  "item.sololeveling.red_knight_helmet": "Yelmo del Caballero Rojo",
+  "item.sololeveling.monarch_helmet": "Yelmo del Monarca",
+  "item.sololeveling.red_knight_chestplate": "Coraza del Caballero Rojo",
+  "item.sololeveling.monarch_chestplate": "Coraza del Monarca",
+  "item.sololeveling.red_knight_leggings": "Grebas del Caballero Rojo",
+  "item.sololeveling.monarch_leggings": "Grebas del Monarca",
+  "item.sololeveling.red_knight_boots": "Botas del Caballero Rojo",
+  "item.sololeveling.monarch_boots": "Botas del Monarca"
 }

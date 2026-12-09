@@ -64,6 +64,9 @@ public final class Shadows {
         EXTRACTABLE.put(ModEntities.CERBERUS, "Cerbero");
         EXTRACTABLE.put(ModEntities.STONE_GOLEM, "Coloso");
         EXTRACTABLE.put(ModEntities.BLOOD_KNIGHT, "Igris");
+        EXTRACTABLE.put(ModEntities.LYCAN, "Lobo Colmillo de Acero");
+        EXTRACTABLE.put(ModEntities.BARAN, "Baran");
+        EXTRACTABLE.put(ModEntities.KAMISH, "Kamish");
     }
 
     /** Caché reconstruida cada segundo: dueño -> sombras cargadas. */
@@ -295,6 +298,60 @@ public final class Shadows {
     }
 
     private static boolean raise(ServerPlayerEntity p, Souls.Soul s) {
+        String bossName = s.type == ModEntities.BLOOD_KNIGHT || s.type == ModEntities.ANT_KING || s.type == ModEntities.BARAN
+                || s.type == ModEntities.KAMISH ? s.name : COMMANDERS[p.getRandom().nextInt(COMMANDERS.length)];
+        String shown = s.elite ? bossName : s.name;
+        if (!spawnShadow(p, s.type, shown, s.elite, s.pos, true)) return false;
+        DataState.of(p).extracted++;
+        return true;
+    }
+
+    /** Guarda el ejército dentro de tu sombra. */
+    public static void store(ServerPlayerEntity p) {
+        List<MobEntity> list = new ArrayList<>(army(p));
+        if (list.isEmpty()) {
+            Fx.bar(p, Text.literal("No tienes sombras invocadas.").formatted(Formatting.GRAY));
+            return;
+        }
+        List<String> saved = DataState.armyOf(p);
+        for (MobEntity m : list) {
+            String full = m.getCustomName() == null ? "Sombra · ?" : m.getCustomName().getString();
+            boolean elite = full.startsWith("Comandante");
+            int i = full.indexOf(" · ");
+            String name = i >= 0 ? full.substring(i + 3) : full;
+            saved.add(net.minecraft.registry.Registries.ENTITY_TYPE.getId(m.getType()) + "|" + (elite ? 1 : 0) + "|" + name);
+            Fx.part(m, ParticleTypes.LARGE_SMOKE, 0.8, 15, 0.4, 0.02);
+            m.discard();
+        }
+        ARMY.remove(p.getUuid());
+        Fx.sound(p, SoundEvents.ENTITY_ILLUSIONER_MIRROR_MOVE, 1f, 0.6f);
+        Fx.msg(p, Text.literal(list.size() + " sombras se han fundido con tu sombra. (" + saved.size() + " guardadas)").formatted(Formatting.DARK_PURPLE));
+    }
+
+    /** Invoca a las sombras guardadas. */
+    public static void summon(ServerPlayerEntity p) {
+        List<String> saved = DataState.armyOf(p);
+        if (saved.isEmpty()) {
+            Fx.bar(p, Text.literal("No hay sombras guardadas.").formatted(Formatting.GRAY));
+            return;
+        }
+        int n = 0;
+        for (String entry : new ArrayList<>(saved)) {
+            String[] parts = entry.split("\\|", 3);
+            if (parts.length < 3) continue;
+            EntityType<?> type = net.minecraft.registry.Registries.ENTITY_TYPE.get(Identifier.of(parts[0]));
+            double a = p.getRandom().nextDouble() * Math.PI * 2, r = 1.5 + p.getRandom().nextDouble() * 2.5;
+            Vec3d pos = new Vec3d(p.getX() + Math.cos(a) * r, p.getY(), p.getZ() + Math.sin(a) * r);
+            if (spawnShadow(p, type, parts[2], parts[1].equals("1"), pos, false)) n++;
+        }
+        saved.clear();
+        Fx.title(p, Text.literal("¡LEVÁNTENSE!").formatted(Formatting.DARK_PURPLE, Formatting.BOLD), Text.literal(n + " sombras responden").formatted(Formatting.GRAY), 2, 30, 10);
+        Fx.sound(p, SoundEvents.ENTITY_WITHER_SPAWN, 0.5f, 1.4f);
+        Fx.part(p, ParticleTypes.SCULK_SOUL, 0.3, 120, 3, 0.05);
+    }
+
+    private static boolean spawnShadow(ServerPlayerEntity p, EntityType<?> type, String shown, boolean elite, Vec3d pos, boolean announce) {
+        Souls.Soul s = new Souls.Soul(p.getWorld().getRegistryKey(), pos, type, shown, elite, 0);
         ServerWorld w = p.getServerWorld();
         Entity e = s.type.create(w);
         if (!(e instanceof MobEntity m)) return false;
@@ -308,7 +365,6 @@ public final class Shadows {
         m.setPersistent();
         m.setCanPickUpLoot(false);
         String prefix = s.elite ? "Comandante" : "Sombra";
-        String shown = s.elite ? COMMANDERS[p.getRandom().nextInt(COMMANDERS.length)] : s.name;
         m.setCustomName(Text.literal(prefix + " · " + shown).formatted(Formatting.DARK_PURPLE, Formatting.BOLD));
 
         ItemStack helmet = new ItemStack(Items.LEATHER_HELMET);
@@ -328,7 +384,7 @@ public final class Shadows {
         if (fr != null) fr.setBaseValue(32);
         if (s.elite) {
             EntityAttributeInstance sc = m.getAttributeInstance(EntityAttributes.GENERIC_SCALE);
-            if (sc != null) sc.setBaseValue(1.35);
+            if (sc != null && !(m instanceof SlMob)) sc.setBaseValue(1.35);
             m.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, StatusEffectInstance.INFINITE, 0, true, false));
         }
         m.setHealth(m.getMaxHealth());
@@ -345,6 +401,10 @@ public final class Shadows {
 
         w.spawnEntity(m);
 
+        if (!announce) {
+            Fx.part(w, ParticleTypes.SCULK_SOUL, s.pos.x, s.pos.y + 1, s.pos.z, 15, 0.3, 0.8, 0.3, 0.03);
+            return true;
+        }
         Fx.part(w, ParticleTypes.SCULK_SOUL, s.pos.x, s.pos.y + 1, s.pos.z, 40, 0.4, 1, 0.4, 0.05);
         Fx.part(w, ParticleTypes.REVERSE_PORTAL, s.pos.x, s.pos.y + 1, s.pos.z, 80, 0.5, 1, 0.5, 0.5);
         Fx.part(w, ParticleTypes.LARGE_SMOKE, s.pos.x, s.pos.y + 0.5, s.pos.z, 30, 0.5, 0.5, 0.5, 0.02);

@@ -10,7 +10,7 @@ import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
 
 public final class ModEntities {
-    public static EntityType<SlMob> ANT, ANT_KING, CERBERUS, STONE_GOLEM, BLOOD_KNIGHT;
+    public static EntityType<SlMob> ANT, ANT_KING, CERBERUS, STONE_GOLEM, BLOOD_KNIGHT, LYCAN, BARAN, KAMISH;
 
     private static EntityType<SlMob> reg(String id, float w, float h, boolean fire, double hp, double dmg, double speed,
                                          double armor, double kb, double scale) {
@@ -30,6 +30,9 @@ public final class ModEntities {
         ANT_KING = reg("ant_king", 1.1f, 0.9f, false, 300, 14, 0.36, 12, 0.7, 2.2);
         CERBERUS = reg("cerberus", 1.3f, 1.4f, true, 200, 12, 0.33, 8, 0.6, 1.0);
         STONE_GOLEM = reg("stone_golem", 1.6f, 2.2f, false, 260, 16, 0.22, 16, 1.0, 1.0);
+        LYCAN = reg("lycan", 0.9f, 1.0f, false, 30, 6, 0.38, 4, 0.1, 1.0);
+        BARAN = reg("baran", 0.8f, 2.2f, true, 700, 20, 0.3, 18, 0.9, 1.3);
+        KAMISH = reg("kamish", 1.6f, 1.4f, true, 1500, 26, 0.28, 22, 1.0, 3.0);
         BLOOD_KNIGHT = reg("blood_knight", 0.7f, 2.1f, false, 220, 13, 0.3, 14, 0.6, 1.0);
     }
 

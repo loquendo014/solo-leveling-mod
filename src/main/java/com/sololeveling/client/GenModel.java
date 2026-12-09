@@ -56,6 +56,7 @@ public class GenModel extends SinglePartEntityModel<SlMob> {
                 case 7 -> p.pitch += 0.08f + dist * 0.7f;
                 case 8 -> p.pitch += MathHelper.cos(limb * 0.6662f + ph) * 0.9f * dist
                         - MathHelper.sin(handSwingProgress * (float) Math.PI) * 1.8f;
+                case 9 -> p.yaw += MathHelper.cos(age * 0.5f + ph) * 0.3f;
                 default -> {
                 }
             }

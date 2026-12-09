@@ -24,7 +24,7 @@ public final class Souls {
         public final long expires;
         public int tries;
 
-        Soul(RegistryKey<World> dim, Vec3d pos, EntityType<?> type, String name, boolean elite, long expires) {
+        public Soul(RegistryKey<World> dim, Vec3d pos, EntityType<?> type, String name, boolean elite, long expires) {
             this.dim = dim;
             this.pos = pos;
             this.type = type;

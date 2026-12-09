@@ -33,7 +33,45 @@ import java.util.Map;
 public final class ModItems {
     public static final Map<String, Item> ALL = new LinkedHashMap<>();
     public static Item MANA_STONE, ESSENCE_STONE, HEALTH_POTION, MANA_POTION, ELIXIR, RETURN_STONE, GATE_KEY,
-            RANDOM_BOX, POWER_FRAGMENT, DEMON_DAGGER;
+            RANDOM_BOX, POWER_FRAGMENT, DEMON_DAGGER, KAMISH_SCALE, KAMISH_SEAL;
+    public static net.minecraft.registry.entry.RegistryEntry<net.minecraft.item.ArmorMaterial> KNIGHT_MAT, MONARCH_MAT;
+    public static final String[] KNIGHT_SET = {"red_knight_helmet", "red_knight_chestplate", "red_knight_leggings", "red_knight_boots"};
+    public static final String[] MONARCH_SET = {"monarch_helmet", "monarch_chestplate", "monarch_leggings", "monarch_boots"};
+
+    private static net.minecraft.registry.entry.RegistryEntry<net.minecraft.item.ArmorMaterial> mat(String id, int boots, int legs, int chest,
+                                                                                                    int helm, float tough, float kb, Item repair) {
+        java.util.Map<net.minecraft.item.ArmorItem.Type, Integer> m = new java.util.EnumMap<>(net.minecraft.item.ArmorItem.Type.class);
+        m.put(net.minecraft.item.ArmorItem.Type.BOOTS, boots);
+        m.put(net.minecraft.item.ArmorItem.Type.LEGGINGS, legs);
+        m.put(net.minecraft.item.ArmorItem.Type.CHESTPLATE, chest);
+        m.put(net.minecraft.item.ArmorItem.Type.HELMET, helm);
+        m.put(net.minecraft.item.ArmorItem.Type.BODY, chest);
+        return Registry.registerReference(Registries.ARMOR_MATERIAL, Identifier.of(SoloLeveling.MOD, id),
+                new net.minecraft.item.ArmorMaterial(m, 20, net.minecraft.sound.SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE,
+                        () -> net.minecraft.recipe.Ingredient.ofItems(repair),
+                        List.of(new net.minecraft.item.ArmorMaterial.Layer(Identifier.of(SoloLeveling.MOD, id))), tough, kb));
+    }
+
+    private static void armorSet(String[] ids, net.minecraft.registry.entry.RegistryEntry<net.minecraft.item.ArmorMaterial> mat, int dur, Rarity r) {
+        net.minecraft.item.ArmorItem.Type[] types = {net.minecraft.item.ArmorItem.Type.HELMET, net.minecraft.item.ArmorItem.Type.CHESTPLATE,
+                net.minecraft.item.ArmorItem.Type.LEGGINGS, net.minecraft.item.ArmorItem.Type.BOOTS};
+        for (int i = 0; i < 4; i++) {
+            reg(ids[i], new net.minecraft.item.ArmorItem(mat, types[i], new Item.Settings().maxDamage(types[i].getMaxDamage(dur)).rarity(r).fireproof()));
+        }
+    }
+
+    /** 0 = ninguno, 1 = Caballero Rojo, 2 = Monarca. */
+    public static int fullSet(PlayerEntity p) {
+        int knight = 0, monarch = 0;
+        for (net.minecraft.entity.EquipmentSlot s : new net.minecraft.entity.EquipmentSlot[]{net.minecraft.entity.EquipmentSlot.HEAD,
+                net.minecraft.entity.EquipmentSlot.CHEST, net.minecraft.entity.EquipmentSlot.LEGS, net.minecraft.entity.EquipmentSlot.FEET}) {
+            if (p.getEquippedStack(s).getItem() instanceof net.minecraft.item.ArmorItem a) {
+                if (a.getMaterial().equals(KNIGHT_MAT)) knight++;
+                else if (a.getMaterial().equals(MONARCH_MAT)) monarch++;
+            }
+        }
+        return monarch == 4 ? 2 : knight == 4 ? 1 : 0;
+    }
 
     private static Item reg(String id, Item item) {
         Registry.register(Registries.ITEM, Identifier.of(SoloLeveling.MOD, id), item);
@@ -56,6 +94,15 @@ public final class ModItems {
         reg("baruka_dagger", new Dagger(2, 7, "Hielo: ralentiza mucho."));
         DEMON_DAGGER = reg("demon_king_dagger", new Dagger(3, 10, "Marchita y quema."));
         reg("kamish_wrath", new Dagger(4, 16, "La daga más poderosa. Marchita y te regenera."));
+        KAMISH_SCALE = reg("kamish_scale", new Tip(new Item.Settings().rarity(Rarity.EPIC).fireproof(), "Escama del dragón Kamish. Vale una fortuna."));
+        KAMISH_SEAL = reg("kamish_seal", new Use(7, 1, "Despierta a Kamish, el Dragón Calamidad. Úsalo con cuidado."));
+        KNIGHT_MAT = mat("red_knight", 3, 7, 9, 4, 3f, 0.1f, ESSENCE_STONE);
+        MONARCH_MAT = mat("monarch", 5, 9, 11, 5, 5f, 0.2f, KAMISH_SCALE);
+        armorSet(KNIGHT_SET, KNIGHT_MAT, 45, Rarity.RARE);
+        armorSet(MONARCH_SET, MONARCH_MAT, 60, Rarity.EPIC);
+        reg("lycan_spawn_egg", new SpawnEggItem(ModEntities.LYCAN, 0x6a6a72, 0xffd23a, new Item.Settings()));
+        reg("baran_spawn_egg", new SpawnEggItem(ModEntities.BARAN, 0x3a1a2a, 0xffd000, new Item.Settings()));
+        reg("kamish_spawn_egg", new SpawnEggItem(ModEntities.KAMISH, 0x7a1616, 0xffe14a, new Item.Settings()));
         reg("ant_spawn_egg", new SpawnEggItem(ModEntities.ANT, 0x2b1d16, 0xff2a1a, new Item.Settings()));
         reg("ant_king_spawn_egg", new SpawnEggItem(ModEntities.ANT_KING, 0x24182e, 0xd8c070, new Item.Settings()));
         reg("cerberus_spawn_egg", new SpawnEggItem(ModEntities.CERBERUS, 0x26242c, 0xff4a1a, new Item.Settings()));
@@ -180,6 +227,10 @@ public final class ModItems {
                         Market.give(p, "power_fragment", 1);
                         Fx.msg(p, "¡Caja bendita! Has obtenido un Fragmento de Poder.");
                     }
+                }
+                case 7 -> {
+                    used = Mobs.summonKamish(p);
+                    if (!used) Fx.bar(p, Text.literal("No puedes usarlo aquí.").formatted(Formatting.RED));
                 }
                 default -> {
                     d.points++;

@@ -34,6 +34,36 @@ public final class Leveling {
     private static final Identifier ID_ASPD = Identifier.of(SoloLeveling.MOD, "attack_speed");
     private static final Identifier ID_ARM = Identifier.of(SoloLeveling.MOD, "armor");
     private static final Identifier ID_LUCK = Identifier.of(SoloLeveling.MOD, "luck");
+    private static final Identifier ID_T_DMG = Identifier.of(SoloLeveling.MOD, "title_damage");
+    private static final Identifier ID_T_ARM = Identifier.of(SoloLeveling.MOD, "title_armor");
+    private static final Identifier ID_T_HP = Identifier.of(SoloLeveling.MOD, "title_health");
+    private static final Identifier ID_T_SPD = Identifier.of(SoloLeveling.MOD, "title_speed");
+
+    public static int titleMask(PlayerData d) {
+        int m = 0;
+        if (d.kills >= 100) m |= 1;
+        if (d.bossKills >= 5) m |= 2;
+        if (d.dailyDone >= 5) m |= 4;
+        if (d.extracted >= 10) m |= 8;
+        if (d.level >= 100) m |= 16;
+        return m;
+    }
+
+    public static void cycleTitle(ServerPlayerEntity p) {
+        PlayerData d = DataState.of(p);
+        int m = titleMask(d);
+        for (int k = 1; k <= S.TITLES.length + 1; k++) {
+            int next = (d.title + k) % (S.TITLES.length + 1);
+            if (next == 0 || (m & (1 << (next - 1))) != 0) {
+                d.title = next;
+                break;
+            }
+        }
+        applyStats(p);
+        Fx.bar(p, Text.literal(d.title == 0 ? "Sin título" : "Título: " + S.TITLES[d.title - 1]).formatted(Formatting.GOLD));
+        Fx.sound(p, SoundEvents.ITEM_ARMOR_EQUIP_GOLD.value(), 1f, 1.2f);
+        sync(p);
+    }
 
     /** Cinemática de despertar: jugador -> tick actual de la cinemática. */
     private static final Map<UUID, Integer> CINEMATIC = new HashMap<>();
@@ -132,6 +162,11 @@ public final class Leveling {
         setMod(p, EntityAttributes.GENERIC_ATTACK_SPEED, ID_ASPD, agi * 0.02);
         setMod(p, EntityAttributes.GENERIC_ARMOR, ID_ARM, Math.min((d.per - 10) * 0.15, 30));
         setMod(p, EntityAttributes.GENERIC_LUCK, ID_LUCK, (d.per - 10) * 0.05);
+        int ti = d.title;
+        setMod(p, EntityAttributes.GENERIC_ATTACK_DAMAGE, ID_T_DMG, ti == 1 ? 2 : ti == 5 ? 4 : 0);
+        setMod(p, EntityAttributes.GENERIC_ARMOR, ID_T_ARM, ti == 2 || ti == 5 ? 4 : 0);
+        setMod(p, EntityAttributes.GENERIC_MAX_HEALTH, ID_T_HP, ti == 3 ? 6 : 0);
+        setMod(p, EntityAttributes.GENERIC_MOVEMENT_SPEED, ID_T_SPD, ti == 4 ? 0.01 : 0);
         if (p.getHealth() > p.getMaxHealth()) p.setHealth(p.getMaxHealth());
     }
 
@@ -237,6 +272,28 @@ public final class Leveling {
         int max = d.manaMax();
         d.mana = Math.min(max, d.mana + 2 + Math.max(0, (d.intel - 10) / 10));
 
+        int tm = titleMask(d);
+        if ((tm & ~d.titleMask) != 0) {
+            for (int i = 0; i < S.TITLES.length; i++) {
+                if ((tm & ~d.titleMask & (1 << i)) == 0) continue;
+                Fx.title(p, Text.literal("TÍTULO OBTENIDO").formatted(Formatting.GOLD, Formatting.BOLD),
+                        Text.literal("« " + S.TITLES[i] + " »").formatted(Formatting.YELLOW), 10, 50, 15);
+                Fx.msg(p, Text.literal("Nuevo título: " + S.TITLES[i] + " (" + S.TITLE_REQ[i] + "). Equípalo en la Ventana de Estado.").formatted(Formatting.GOLD));
+                Fx.sound(p, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.5f);
+            }
+            d.titleMask = tm;
+        }
+        int set = ModItems.fullSet(p);
+        if (set == 1) {
+            p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 60, 0, true, false, true));
+            p.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 60, 0, true, false, true));
+        } else if (set == 2) {
+            p.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 60, 1, true, false, true));
+            p.addStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION, 400, 0, true, false, true));
+            d.mana = Math.min(d.manaMax(), d.mana + 5);
+            Shadows.buffArmy(p, 40);
+        }
+
         // Percepción: agachado con PER 25+ revela a los monstruos cercanos
         if (d.per >= 25 && p.isSneaking()) {
             double r = d.per >= 60 ? 32 : 16;
@@ -287,6 +344,9 @@ public final class Leveling {
         a[S.BPROG] = d.bProg;
         a[S.BTARGET] = d.bTarget;
         a[S.SIDE] = d.sideStage;
+        a[S.TITLE] = d.title;
+        a[S.TMASK] = titleMask(d);
+        a[S.STORED] = DataState.armyOf(p).size();
         a[S.SPROG] = d.stage < S.STORY_TYPE.length && S.STORY_TYPE[d.stage] == 1 ? d.level : d.stageProg;
         int[] em = Story.emergency(p);
         if (em != null) {

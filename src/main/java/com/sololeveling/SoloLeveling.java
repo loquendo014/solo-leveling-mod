@@ -70,6 +70,9 @@ public class SoloLeveling implements ModInitializer {
         else if (a >= 15 && a <= 19) Leveling.addStat(p, a - 15, 5);
         else if (a >= 30 && a < 30 + S.SHOP_ID.length) Market.buy(p, a - 30);
         else if (a == 60) Market.sellAll(p);
+        else if (a == 70) Leveling.cycleTitle(p);
+        else if (a == 71) Shadows.store(p);
+        else if (a == 72) Shadows.summon(p);
         else return;
         Leveling.sync(p);
     }
