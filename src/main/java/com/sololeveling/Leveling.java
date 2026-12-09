@@ -347,6 +347,11 @@ public final class Leveling {
         a[S.TITLE] = d.title;
         a[S.TMASK] = titleMask(d);
         a[S.STORED] = DataState.armyOf(p).size();
+        a[S.SAGA_CH] = d.sagaCh;
+        a[S.SAGA_STEP] = d.sagaStep;
+        a[S.SAGA_PL] = d.sagaPlaced;
+        a[S.SAGA_X] = d.sagaX;
+        a[S.SAGA_Z] = d.sagaZ;
         a[S.SPROG] = d.stage < S.STORY_TYPE.length && S.STORY_TYPE[d.stage] == 1 ? d.level : d.stageProg;
         int[] em = Story.emergency(p);
         if (em != null) {

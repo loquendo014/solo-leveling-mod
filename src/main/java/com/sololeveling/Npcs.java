@@ -25,10 +25,13 @@ import java.util.Random;
 
 /** NPCs de la Asociación de Cazadores: contratos, comercio, misiones secundarias y herrería. */
 public final class Npcs {
-    public static final String[] NAMES = {"Presidente Go Gun-Hee", "Yoo Jin-Ho", "Cha Hae-In", "Maestro Herrero"};
-    private static final Formatting[] COLORS = {Formatting.GOLD, Formatting.GREEN, Formatting.LIGHT_PURPLE, Formatting.RED};
+    public static final String[] NAMES = {"Presidente Go Gun-Hee", "Yoo Jin-Ho", "Cha Hae-In", "Maestro Herrero",
+            "Song Chi-Yul", "Esil Rradiru", "Han Song-Yi", "Choi Jong-In", "Thomas Andre", "El Arquitecto"};
+    private static final Formatting[] COLORS = {Formatting.GOLD, Formatting.GREEN, Formatting.LIGHT_PURPLE, Formatting.RED,
+            Formatting.AQUA, Formatting.DARK_RED, Formatting.WHITE, Formatting.BLUE, Formatting.YELLOW, Formatting.DARK_PURPLE};
     private static final VillagerProfession[] PROF = {VillagerProfession.LIBRARIAN, VillagerProfession.CARTOGRAPHER,
-            VillagerProfession.CLERIC, VillagerProfession.WEAPONSMITH};
+            VillagerProfession.CLERIC, VillagerProfession.WEAPONSMITH, VillagerProfession.MASON, VillagerProfession.CLERIC,
+            VillagerProfession.FLETCHER, VillagerProfession.ARMORER, VillagerProfession.WEAPONSMITH, VillagerProfession.NITWIT};
     private static final Random RNG = new Random();
 
     public static final EntityType<?>[] BOUNTY = {EntityType.ZOMBIE, EntityType.SKELETON, EntityType.SPIDER, EntityType.CREEPER,
@@ -113,6 +116,10 @@ public final class Npcs {
     // ------------------------------------------------------------------ diálogo
 
     public static void talk(ServerPlayerEntity p, int id) {
+        if (id >= 4) {
+            Saga.talk(p, id);
+            return;
+        }
         PlayerData d = DataState.of(p);
         p.sendMessage(Text.literal("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━").formatted(Formatting.DARK_AQUA), false);
         Fx.sound(p, SoundEvents.ENTITY_VILLAGER_AMBIENT, 0.6f, 1.1f);
@@ -195,6 +202,10 @@ public final class Npcs {
         PlayerData d = DataState.of(p);
         if (op == 0) {
             talk(p, id);
+            return;
+        }
+        if (id >= 4) {
+            Saga.action(p, id, op);
             return;
         }
         switch (id) {

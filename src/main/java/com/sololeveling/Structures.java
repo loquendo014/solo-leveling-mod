@@ -28,12 +28,14 @@ import java.util.Random;
 
 /** Estructuras que el Sistema hace aparecer mientras exploras. */
 public final class Structures {
-    public static final int OUTPOST = 0, RUINS = 1, SHRINE = 2, TOWER = 3;
+    public static final int OUTPOST = 0, RUINS = 1, SHRINE = 2, TOWER = 3, SAGA0 = 4;
     public static final String[] NAMES = {"Puesto de la Asociación de Cazadores", "Ruinas de una Mazmorra",
-            "Santuario de la Estatua", "Torre de Vigilancia Abandonada"};
+            "Santuario de la Estatua", "Torre de Vigilancia Abandonada",
+            "Templo de Cartenon", "Castillo del Demonio", "La Puerta Roja", "Nido de Hormigas de Jeju", "Ruinas de Kamish", "Trono del Monarca"};
+    private static final int[][] NPC_POS = {{3, 0, 12}, {3, 0, 10}, {3, 0, 8}, {4, 0, 16}, {-5, 0, 16}, {3, 0, 18}};
     private static final Random RNG = new Random();
 
-    private static final class B {
+    static final class B {
         final ServerWorld w;
         final int ox, oy, oz;
 
@@ -134,13 +136,24 @@ public final class Structures {
         if (!near(p.getServer(), p.getX(), p.getZ(), 900, OUTPOST)) tryPlace(p.getServerWorld(), p, OUTPOST, 25, 40);
     }
 
-    private static boolean tryPlace(ServerWorld w, ServerPlayerEntity p, int type, int minD, int maxD) {
+    public static int[] placeSaga(ServerWorld w, ServerPlayerEntity p, int type) {
+        return tryPlace(w, p, type, 60, 95);
+    }
+
+    public static int[] find(MinecraftServer s, int type, int x, int z) {
+        for (int[] e : list(s)) if (e[3] == type && e[0] == x && e[2] == z) return e;
+        return null;
+    }
+
+    private static int[] tryPlace(ServerWorld w, ServerPlayerEntity p, int type, int minD, int maxD) {
+        boolean saga = type >= SAGA0;
+        int ext = saga ? 24 : 12;
         for (int attempt = 0; attempt < 8; attempt++) {
             double a = RNG.nextDouble() * Math.PI * 2, dist = minD + RNG.nextInt(maxD - minD + 1);
             int x = (int) Math.floor(p.getX() + Math.cos(a) * dist), z = (int) Math.floor(p.getZ() + Math.sin(a) * dist);
             boolean loaded = true;
-            for (int ex = -12; ex <= 12 && loaded; ex += 24)
-                for (int ez = -12; ez <= 12 && loaded; ez += 24)
+            for (int ex = -ext; ex <= ext && loaded; ex += ext)
+                for (int ez = -ext; ez <= ext && loaded; ez += ext)
                     loaded = w.isChunkLoaded((x + ex) >> 4, (z + ez) >> 4);
             if (!loaded) continue;
             int y = w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
@@ -152,23 +165,34 @@ public final class Structures {
                     lo = Math.min(lo, h);
                     hi = Math.max(hi, h);
                 }
-            if (hi - lo > 7) continue;
+            if (!saga && hi - lo > 7) continue;
             BlockPos o = new BlockPos(x, y, z);
             B b = new B(w, o);
             switch (type) {
                 case OUTPOST -> outpost(b);
                 case RUINS -> ruins(b);
                 case SHRINE -> shrine(b);
-                default -> tower(b);
+                case TOWER -> tower(b);
+                case SAGA0 -> SagaBuild.cartenon(b);
+                case SAGA0 + 1 -> SagaBuild.castle(b);
+                case SAGA0 + 2 -> SagaBuild.redGate(b);
+                case SAGA0 + 3 -> SagaBuild.anthill(b);
+                case SAGA0 + 4 -> SagaBuild.kamishRuins(b);
+                default -> SagaBuild.throne(b);
             }
-            list(w.getServer()).add(new int[]{x, y, z, type, 0});
+            if (saga) {
+                int[] np = NPC_POS[type - SAGA0];
+                Npcs.spawn(w, 4 + type - SAGA0, x + np[0] + 0.5, y + np[1], z + np[2] + 0.5);
+            }
+            int[] rec = new int[]{x, y, z, type, 0};
+            list(w.getServer()).add(rec);
             Fx.msg(p, Text.literal("Estructura detectada: ").formatted(Formatting.WHITE)
                     .append(Text.literal(NAMES[type]).formatted(Formatting.GOLD, Formatting.BOLD))
                     .append(Text.literal(" en " + x + " " + y + " " + z).formatted(Formatting.YELLOW)));
             Fx.sound(p, SoundEvents.BLOCK_BEACON_POWER_SELECT, 0.6f, 1.8f);
-            return true;
+            return rec;
         }
-        return false;
+        return null;
     }
 
     // ------------------------------------------------------------------ edificios

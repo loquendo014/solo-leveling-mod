@@ -48,5 +48,9 @@
   "item.sololeveling.red_knight_leggings": "Grebas del Caballero Rojo",
   "item.sololeveling.monarch_leggings": "Grebas del Monarca",
   "item.sololeveling.red_knight_boots": "Botas del Caballero Rojo",
-  "item.sololeveling.monarch_boots": "Botas del Monarca"
+  "item.sololeveling.monarch_boots": "Botas del Monarca",
+  "item.sololeveling.demon_heart": "Corazón del Rey Demonio",
+  "item.sololeveling.dragon_essence": "Esencia del Rey Dragón",
+  "entity.sololeveling.antares": "Antares, Rey de los Dragones",
+  "item.sololeveling.antares_spawn_egg": "Huevo de Antares"
 }

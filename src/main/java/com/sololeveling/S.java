@@ -7,7 +7,7 @@ public final class S {
             MANA = 9, MMAX = 10, RANK = 11,
             QDIST = 12, QKILL = 13, QJUMP = 14, QDONE = 15,
             SHAD = 16, SHADMAX = 17, CD = 18, // CD .. CD+6
-            HP = 25, GOLD = 26, STAGE = 27, SPROG = 28, EM_LEFT = 29, EM_PROG = 30, EM_TARGET = 31, BTYPE = 32, BPROG = 33, BTARGET = 34, SIDE = 35, TITLE = 36, TMASK = 37, STORED = 38, SIZE = 39;
+            HP = 25, GOLD = 26, STAGE = 27, SPROG = 28, EM_LEFT = 29, EM_PROG = 30, EM_TARGET = 31, BTYPE = 32, BPROG = 33, BTARGET = 34, SIDE = 35, TITLE = 36, TMASK = 37, STORED = 38, SAGA_CH = 39, SAGA_STEP = 40, SAGA_PL = 41, SAGA_X = 42, SAGA_Z = 43, SIZE = 44;
 
     // Objetivos de la misión diaria
     public static final int Q_DIST = 1000, Q_KILL = 20, Q_JUMP = 100;
@@ -60,6 +60,14 @@ public final class S {
     public static final String[] TITLES = {"Lobo Asesino", "Matademonios", "El que Superó la Adversidad", "Rey de los Muertos", "Monarca de las Sombras"};
     public static final String[] TITLE_REQ = {"Derrota 100 monstruos: +2 daño", "Derrota 5 jefes: +4 armadura",
             "Completa 5 misiones diarias: +6 vida", "Extrae 10 sombras: +velocidad", "Alcanza el nivel 100: +4 daño y +4 armadura"};
+
+    public static final String[] SAGA_TITLE = {"La Doble Mazmorra", "El Castillo del Demonio", "La Puerta Roja",
+            "La Isla de Jeju", "El Despertar de Kamish", "La Guerra de los Monarcas"};
+    public static final int[] SAGA_LEVEL = {5, 20, 35, 50, 70, 90};
+    public static final String[] SAGA_GOAL = {"Pisa el altar y supera la prueba de las estatuas", "Sube a la cima de la torre y derrota a Baran",
+            "Cruza el arco rojo y derrota a Baruka", "Entra en el nido y mata al Rey Hormiga", "Acércate al esqueleto y derrota a Kamish",
+            "Siéntate en el trono y derrota a Antares"};
+    public static final String[] SAGA_NPC = {"Song Chi-Yul", "Esil Rradiru", "Han Song-Yi", "Choi Jong-In", "Thomas Andre", "El Arquitecto"};
 
     private S() {}
 }

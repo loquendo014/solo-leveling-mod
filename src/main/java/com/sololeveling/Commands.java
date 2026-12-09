@@ -19,12 +19,16 @@ public final class Commands {
                     Leveling.printStatus(ctx.getSource().getPlayerOrThrow());
                     return 1;
                 })
+                .then(CommandManager.literal("saga").executes(ctx -> {
+                    Saga.print(ctx.getSource().getPlayerOrThrow());
+                    return 1;
+                }))
                 .then(CommandManager.literal("estructuras").executes(ctx -> {
                     Structures.printNearby(ctx.getSource().getPlayerOrThrow());
                     return 1;
                 }))
                 .then(CommandManager.literal("npc")
-                        .then(CommandManager.argument("id", IntegerArgumentType.integer(0, 3))
+                        .then(CommandManager.argument("id", IntegerArgumentType.integer(0, 9))
                                 .then(CommandManager.argument("op", IntegerArgumentType.integer(0, 10))
                                         .executes(ctx -> {
                                             Npcs.action(ctx.getSource().getPlayerOrThrow(),
@@ -76,6 +80,16 @@ public final class Commands {
                                                     ctx.getSource().sendFeedback(() -> Text.literal("Intervalo de Puertas actualizado.").formatted(Formatting.GREEN), false);
                                                     return 1;
                                                 }))))
+                        .then(CommandManager.literal("saga")
+                                .then(CommandManager.argument("capitulo", IntegerArgumentType.integer(1, 6)).executes(ctx -> {
+                                    ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
+                                    PlayerData d = DataState.of(p);
+                                    d.sagaCh = IntegerArgumentType.getInteger(ctx, "capitulo") - 1;
+                                    d.sagaStep = 0;
+                                    d.sagaPlaced = 0;
+                                    Leveling.sync(p);
+                                    return 1;
+                                })))
                         .then(CommandManager.literal("puesto").executes(ctx -> {
                             ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
                             DataState.get(ctx.getSource().getServer()).structs.removeIf(e -> e[3] == Structures.OUTPOST

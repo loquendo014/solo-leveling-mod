@@ -89,6 +89,7 @@ public class SoloLeveling implements ModInitializer {
                 Leveling.second(p);
                 Quests.second(p);
                 Story.second(p);
+                Saga.second(p, t);
             }
             Structures.second(server, t);
         }

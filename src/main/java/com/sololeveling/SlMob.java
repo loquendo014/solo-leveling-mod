@@ -25,12 +25,12 @@ public class SlMob extends HostileEntity {
     private net.minecraft.entity.boss.ServerBossBar bar;
 
     private boolean bossy() {
-        return (is(ModEntities.KAMISH) || is(ModEntities.BARAN)) && !Shadows.isShadow(this);
+        return (dragon() || is(ModEntities.BARAN)) && !Shadows.isShadow(this);
     }
 
     private net.minecraft.entity.boss.ServerBossBar bar() {
         if (bar == null) bar = new net.minecraft.entity.boss.ServerBossBar(getDisplayName(),
-                is(ModEntities.KAMISH) ? net.minecraft.entity.boss.BossBar.Color.RED : net.minecraft.entity.boss.BossBar.Color.PURPLE,
+                dragon() ? net.minecraft.entity.boss.BossBar.Color.RED : net.minecraft.entity.boss.BossBar.Color.PURPLE,
                 net.minecraft.entity.boss.BossBar.Style.NOTCHED_20);
         return bar;
     }
@@ -63,6 +63,10 @@ public class SlMob extends HostileEntity {
         targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
     }
 
+    private boolean dragon() {
+        return getType() == ModEntities.KAMISH || getType() == ModEntities.ANTARES;
+    }
+
     private boolean is(EntityType<?> t) {
         return getType() == t;
     }
@@ -89,7 +93,7 @@ public class SlMob extends HostileEntity {
             } else if (is(ModEntities.BLOOD_KNIGHT)) l.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 40, 0));
             else if (is(ModEntities.LYCAN)) l.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 40, 0));
             else if (is(ModEntities.BARAN)) l.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 60, 1));
-            else if (is(ModEntities.KAMISH)) l.setOnFireFor(6);
+            else if (dragon()) l.setOnFireFor(6);
         }
         return hit;
     }
@@ -106,7 +110,7 @@ public class SlMob extends HostileEntity {
         if (t == null || !t.isAlive() || --skillCd > 0) return;
         double d2 = squaredDistanceTo(t);
         float dmg = (float) getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE);
-        if (is(ModEntities.KAMISH) && d2 < 625) {
+        if (dragon() && d2 < 625) {
             int k = skillIdx++ % 3;
             Vec3d look = getRotationVector();
             for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, getBoundingBox().expand(k == 2 ? 20 : 14), this::enemy)) {
@@ -202,7 +206,7 @@ public class SlMob extends HostileEntity {
     protected SoundEvent getAmbientSound() {
         if (is(ModEntities.ANT) || is(ModEntities.ANT_KING)) return SoundEvents.ENTITY_SPIDER_AMBIENT;
         if (is(ModEntities.CERBERUS) || is(ModEntities.LYCAN)) return SoundEvents.ENTITY_WOLF_GROWL;
-        if (is(ModEntities.KAMISH)) return SoundEvents.ENTITY_ENDER_DRAGON_AMBIENT;
+        if (dragon()) return SoundEvents.ENTITY_ENDER_DRAGON_AMBIENT;
         return null;
     }
 
@@ -210,7 +214,7 @@ public class SlMob extends HostileEntity {
     protected SoundEvent getHurtSound(DamageSource source) {
         if (is(ModEntities.STONE_GOLEM)) return SoundEvents.ENTITY_IRON_GOLEM_HURT;
         if (is(ModEntities.CERBERUS) || is(ModEntities.LYCAN)) return SoundEvents.ENTITY_WOLF_HURT;
-        if (is(ModEntities.KAMISH)) return SoundEvents.ENTITY_ENDER_DRAGON_HURT;
+        if (dragon()) return SoundEvents.ENTITY_ENDER_DRAGON_HURT;
         return super.getHurtSound(source);
     }
 
@@ -218,7 +222,7 @@ public class SlMob extends HostileEntity {
     protected SoundEvent getDeathSound() {
         if (is(ModEntities.STONE_GOLEM)) return SoundEvents.ENTITY_IRON_GOLEM_DEATH;
         if (is(ModEntities.CERBERUS) || is(ModEntities.LYCAN)) return SoundEvents.ENTITY_WOLF_DEATH;
-        if (is(ModEntities.KAMISH)) return SoundEvents.ENTITY_ENDER_DRAGON_DEATH;
+        if (dragon()) return SoundEvents.ENTITY_ENDER_DRAGON_DEATH;
         if (is(ModEntities.ANT) || is(ModEntities.ANT_KING)) return SoundEvents.ENTITY_SPIDER_DEATH;
         return super.getDeathSound();
     }

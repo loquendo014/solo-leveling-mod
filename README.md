@@ -58,3 +58,13 @@ Conviértete en el **Jugador**. Mod de Fabric para Minecraft 1.21.1 inspirado en
 - **Almacén de sombras**: guarda tu ejército dentro de tu sombra e invócalo donde quieras (Ventana de Estado).
 - **Títulos** con bonificaciones: Lobo Asesino, Matademonios, El que Superó la Adversidad, Rey de los Muertos y Monarca de las Sombras.
 - La Tienda ahora tiene páginas.
+
+## Novedades 1.5 — La Saga del Monarca
+Seis capítulos de la historia. Cada uno construye una gran estructura bloque a bloque cerca de ti, con su NPC y su jefe. El HUD muestra una flecha y la distancia hasta el objetivo (`/sistema saga`).
+1. **La Doble Mazmorra** (nivel 5): Templo de Cartenon con cúpula, anillo de estatuas y el dios en su trono. NPC: Song Chi-Yul.
+2. **El Castillo del Demonio** (nivel 20): torre de 40 bloques con escalera en espiral, 4 pisos de demonios y Baran en la cima. NPC: Esil Rradiru.
+3. **La Puerta Roja** (nivel 35): mundo helado con agujas de hielo, el gran arco rojo y Baruka con sus elfos. NPC: Han Song-Yi.
+4. **La Isla de Jeju** (nivel 50): nido de hormigas gigante con cámara real y el Rey Hormiga. NPC: Choi Jong-In.
+5. **El Despertar de Kamish** (nivel 70): esqueleto de dragón de huesos sobre cenizas ardientes y su tesoro. NPC: Thomas Andre.
+6. **La Guerra de los Monarcas** (nivel 90): Trono del Monarca con ejército petrificado y Antares, Rey de los Dragones (nuevo modelo). NPC: El Arquitecto.
+Recompensas: oro, puntos, Corazón del Rey Demonio (+10 INT), Esencia del Rey Dragón (+10 FUE/VIT), dagas legendarias y el conjunto del Monarca.

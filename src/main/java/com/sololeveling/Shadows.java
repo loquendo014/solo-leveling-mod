@@ -67,6 +67,7 @@ public final class Shadows {
         EXTRACTABLE.put(ModEntities.LYCAN, "Lobo Colmillo de Acero");
         EXTRACTABLE.put(ModEntities.BARAN, "Baran");
         EXTRACTABLE.put(ModEntities.KAMISH, "Kamish");
+        EXTRACTABLE.put(ModEntities.ANTARES, "Antares");
     }
 
     /** Caché reconstruida cada segundo: dueño -> sombras cargadas. */
@@ -299,7 +300,7 @@ public final class Shadows {
 
     private static boolean raise(ServerPlayerEntity p, Souls.Soul s) {
         String bossName = s.type == ModEntities.BLOOD_KNIGHT || s.type == ModEntities.ANT_KING || s.type == ModEntities.BARAN
-                || s.type == ModEntities.KAMISH ? s.name : COMMANDERS[p.getRandom().nextInt(COMMANDERS.length)];
+                || s.type == ModEntities.KAMISH || s.type == ModEntities.ANTARES ? s.name : COMMANDERS[p.getRandom().nextInt(COMMANDERS.length)];
         String shown = s.elite ? bossName : s.name;
         if (!spawnShadow(p, s.type, shown, s.elite, s.pos, true)) return false;
         DataState.of(p).extracted++;

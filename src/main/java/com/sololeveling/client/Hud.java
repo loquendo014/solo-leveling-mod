@@ -12,13 +12,15 @@ public final class Hud {
         if (mc.options.hudHidden || mc.player == null || !ClientData.ready()) return;
         TextRenderer tr = mc.textRenderer;
 
-        int x = 6, y = 6, w = 176;
+        int x = 6, y = 6, w = 214;
         int rank = Math.min(6, Math.max(0, ClientData.get(S.RANK)));
         int stage = ClientData.get(S.STAGE);
         boolean story = stage >= 0 && stage < S.STORY_TEXT.length;
         boolean em = ClientData.get(S.EM_TARGET) > 0;
         boolean bounty = ClientData.get(S.BTARGET) > 0 && ClientData.get(S.BTYPE) > 0;
-        int h = 39 + (story ? 11 : 0) + (em ? 11 : 0) + (bounty ? 11 : 0);
+        int sc = ClientData.get(S.SAGA_CH);
+        boolean saga = sc < S.SAGA_TITLE.length && ClientData.get(S.LEVEL) >= 3;
+        int h = 39 + (story ? 11 : 0) + (em ? 11 : 0) + (bounty ? 11 : 0) + (saga ? 11 : 0);
         ctx.fill(x - 3, y - 3, x + w + 3, y + h, 0x90000000);
         ctx.fill(x - 3, y - 3, x + w + 3, y - 2, 0xFF2AA8FF);
 
@@ -50,6 +52,23 @@ public final class Hud {
         if (em) {
             String s = "⚠ Emergencia " + ClientData.get(S.EM_PROG) + "/" + ClientData.get(S.EM_TARGET) + " · " + ClientData.get(S.EM_LEFT) + " s";
             ctx.drawTextWithShadow(tr, s, x, ly, 0xFF5555);
+            ly += 11;
+        }
+        if (saga) {
+            String s;
+            if (ClientData.get(S.LEVEL) < S.SAGA_LEVEL[sc]) s = "⚔ Saga " + (sc + 1) + ": requiere nivel " + S.SAGA_LEVEL[sc];
+            else if (ClientData.get(S.SAGA_PL) == 0) s = "⚔ Saga " + (sc + 1) + ": " + S.SAGA_TITLE[sc];
+            else {
+                double dx = ClientData.get(S.SAGA_X) + 0.5 - mc.player.getX(), dz = ClientData.get(S.SAGA_Z) + 0.5 - mc.player.getZ();
+                int dist = (int) Math.sqrt(dx * dx + dz * dz);
+                float target = (float) Math.toDegrees(Math.atan2(-dx, dz));
+                float rel = net.minecraft.util.math.MathHelper.wrapDegrees(target - mc.player.getYaw());
+                String[] arrows = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
+                String arrow = arrows[Math.floorMod(Math.round(rel / 45f), 8)];
+                String goal = ClientData.get(S.SAGA_STEP) == 0 ? "Habla con " + S.SAGA_NPC[sc] : S.SAGA_GOAL[sc];
+                s = "⚔ " + goal + "  " + arrow + " " + dist + "m";
+            }
+            ctx.drawTextWithShadow(tr, tr.trimToWidth(s, w), x, ly, 0x55FFFF);
             ly += 11;
         }
         if (bounty) {

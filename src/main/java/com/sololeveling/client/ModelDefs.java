@@ -55,6 +55,22 @@ public final class ModelDefs {
         root.addChild("wing_r", ModelPartBuilder.create().uv(0, 47).cuboid(-22.0F, -1.0F, 0.0F, 22.0F, 1.0F, 16.0F).uv(56, 92).cuboid(-22.0F, -2.0F, 0.0F, 22.0F, 1.0F, 2.0F), ModelTransform.of(-6.0F, 4.0F, -4.0F, 0.0F, 0.0F, 0.4F));
         return TexturedModelData.of(data, 128, 128);
     }
+    public static TexturedModelData antares() {
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+        root.addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-6.0F, -5.0F, -10.0F, 12.0F, 10.0F, 20.0F).uv(64, 0).cuboid(-5.0F, 4.0F, -9.0F, 10.0F, 1.0F, 16.0F).uv(100, 80).cuboid(-1.0F, -7.0F, -8.0F, 2.0F, 2.0F, 2.0F).uv(108, 80).cuboid(-1.0F, -7.0F, -2.0F, 2.0F, 2.0F, 2.0F).uv(116, 80).cuboid(-1.0F, -7.0F, 4.0F, 2.0F, 2.0F, 2.0F), ModelTransform.of(0.0F, 10.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        root.addChild("neck", ModelPartBuilder.create().uv(76, 47).cuboid(-3.0F, -3.0F, -10.0F, 6.0F, 6.0F, 10.0F), ModelTransform.of(0.0F, 6.0F, -9.0F, -0.6F, 0.0F, 0.0F));
+        root.addChild("head", ModelPartBuilder.create().uv(32, 64).cuboid(-4.0F, -3.0F, -8.0F, 8.0F, 6.0F, 8.0F).uv(24, 80).cuboid(-3.0F, -2.0F, -13.0F, 6.0F, 4.0F, 5.0F).uv(78, 80).cuboid(-3.0F, 2.0F, -12.0F, 6.0F, 2.0F, 5.0F).uv(46, 80).cuboid(-4.0F, -6.0F, -2.0F, 2.0F, 3.0F, 6.0F).uv(62, 80).cuboid(2.0F, -6.0F, -2.0F, 2.0F, 3.0F, 6.0F).uv(104, 92).cuboid(-3.0F, -4.0F, -7.0F, 2.0F, 1.0F, 1.0F).uv(110, 92).cuboid(1.0F, -4.0F, -7.0F, 2.0F, 1.0F, 1.0F), ModelTransform.of(0.0F, 1.0F, -17.0F, 0.0F, 0.0F, 0.0F));
+        root.addChild("leg_fl", ModelPartBuilder.create().uv(64, 64).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 9.0F, 4.0F), ModelTransform.of(5.0F, 15.0F, -6.0F, 0.0F, 0.0F, 0.0F));
+        root.addChild("leg_fr", ModelPartBuilder.create().uv(80, 64).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 9.0F, 4.0F), ModelTransform.of(-5.0F, 15.0F, -6.0F, 0.0F, 0.0F, 0.0F));
+        root.addChild("leg_bl", ModelPartBuilder.create().uv(96, 64).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 9.0F, 4.0F), ModelTransform.of(5.0F, 15.0F, 7.0F, 0.0F, 0.0F, 0.0F));
+        root.addChild("leg_br", ModelPartBuilder.create().uv(112, 64).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 9.0F, 4.0F), ModelTransform.of(-5.0F, 15.0F, 7.0F, 0.0F, 0.0F, 0.0F));
+        root.addChild("tail", ModelPartBuilder.create().uv(0, 64).cuboid(-2.0F, -2.0F, 0.0F, 4.0F, 4.0F, 12.0F), ModelTransform.of(0.0F, 8.0F, 10.0F, 0.2F, 0.0F, 0.0F));
+        root.addChild("tail2", ModelPartBuilder.create().uv(0, 80).cuboid(-1.0F, -1.0F, 0.0F, 2.0F, 2.0F, 10.0F).uv(0, 92).cuboid(-1.0F, -3.0F, 6.0F, 2.0F, 2.0F, 2.0F), ModelTransform.of(0.0F, 10.0F, 21.0F, 0.2F, 0.0F, 0.0F));
+        root.addChild("wing_l", ModelPartBuilder.create().uv(0, 30).cuboid(0.0F, -1.0F, 0.0F, 22.0F, 1.0F, 16.0F).uv(8, 92).cuboid(0.0F, -2.0F, 0.0F, 22.0F, 1.0F, 2.0F), ModelTransform.of(6.0F, 4.0F, -4.0F, 0.0F, 0.0F, -0.4F));
+        root.addChild("wing_r", ModelPartBuilder.create().uv(0, 47).cuboid(-22.0F, -1.0F, 0.0F, 22.0F, 1.0F, 16.0F).uv(56, 92).cuboid(-22.0F, -2.0F, 0.0F, 22.0F, 1.0F, 2.0F), ModelTransform.of(-6.0F, 4.0F, -4.0F, 0.0F, 0.0F, 0.4F));
+        return TexturedModelData.of(data, 128, 128);
+    }
     public static TexturedModelData ant() {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();
@@ -128,6 +144,7 @@ public final class ModelDefs {
         reg("lycan", ModEntities.LYCAN, ModelDefs::lycan, new String[]{"body", "mane", "head", "leg_fl", "leg_fr", "leg_bl", "leg_br", "tail"}, new int[]{0, 0, 1, 2, 2, 2, 2, 5}, new float[]{0.0F, 0.0F, 0.0F, 0.0F, 3.1416F, 3.1416F, 0.0F, 0.0F}, 0.6F);
         reg("baran", ModEntities.BARAN, ModelDefs::baran, new String[]{"leg_l", "leg_r", "body", "head", "cape", "wing_l", "wing_r", "arm_r", "arm_l"}, new int[]{2, 2, 0, 1, 7, 9, 9, 8, 6}, new float[]{0.0F, 3.1416F, 0.0F, 0.0F, 0.0F, 0.0F, 3.1416F, 3.1416F, 0.0F}, 0.7F);
         reg("kamish", ModEntities.KAMISH, ModelDefs::kamish, new String[]{"body", "neck", "head", "leg_fl", "leg_fr", "leg_bl", "leg_br", "tail", "tail2", "wing_l", "wing_r"}, new int[]{0, 0, 1, 2, 2, 2, 2, 5, 5, 4, 4}, new float[]{0.0F, 0.0F, 0.0F, 0.0F, 3.1416F, 3.1416F, 0.0F, 0.0F, 0.6F, 0.0F, 3.1416F}, 2.0F);
+        reg("antares", ModEntities.ANTARES, ModelDefs::antares, new String[]{"body", "neck", "head", "leg_fl", "leg_fr", "leg_bl", "leg_br", "tail", "tail2", "wing_l", "wing_r"}, new int[]{0, 0, 1, 2, 2, 2, 2, 5, 5, 4, 4}, new float[]{0.0F, 0.0F, 0.0F, 0.0F, 3.1416F, 3.1416F, 0.0F, 0.0F, 0.6F, 0.0F, 3.1416F}, 2.5F);
         reg("ant", ModEntities.ANT, ModelDefs::ant, new String[]{"thorax", "abdomen", "head", "leg_l0", "leg_r0", "leg_l1", "leg_r1", "leg_l2", "leg_r2"}, new int[]{0, 0, 1, 3, 3, 3, 3, 3, 3}, new float[]{0.0F, 0.0F, 0.0F, 0.0F, 3.1416F, 3.1416F, 0.0F, 0.0F, 3.1416F}, 0.7F);
         reg("ant_king", ModEntities.ANT_KING, ModelDefs::ant_king, new String[]{"thorax", "abdomen", "head", "leg_l0", "leg_r0", "leg_l1", "leg_r1", "leg_l2", "leg_r2", "wing_l", "wing_r"}, new int[]{0, 0, 1, 3, 3, 3, 3, 3, 3, 4, 4}, new float[]{0.0F, 0.0F, 0.0F, 0.0F, 3.1416F, 3.1416F, 0.0F, 0.0F, 3.1416F, 0.0F, 3.1416F}, 1.2F);
         reg("cerberus", ModEntities.CERBERUS, ModelDefs::cerberus, new String[]{"body", "mane", "head", "head_l", "head_r", "leg_fl", "leg_fr", "leg_bl", "leg_br", "tail"}, new int[]{0, 0, 1, 1, 1, 2, 2, 2, 2, 5}, new float[]{0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 3.1416F, 3.1416F, 0.0F, 0.0F}, 0.9F);

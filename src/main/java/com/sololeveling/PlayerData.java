@@ -7,6 +7,7 @@ public class PlayerData {
     public int questDay = -1, questDone = 0, qMoveBase = 0, qJumpBase = 0, qKills = 0, qPlay = 0;
     public int awakened = 0;
     public int gold = 0, stage = 0, stageProg = 0;
+    public int sagaCh = 0, sagaStep = 0, sagaPlaced = 0, sagaX = 0, sagaZ = 0;
     public int kills = 0, bossKills = 0, dailyDone = 0, extracted = 0, title = 0, titleMask = 0;
     public int bType = 0, bProg = 0, bTarget = 0, sideStage = 0, sideProg = 0, bountiesDone = 0;
 
@@ -30,7 +31,8 @@ public class PlayerData {
         return new int[]{level, xp, points, str, vit, agi, per, intel, mana,
                 questDay, questDone, qMoveBase, qJumpBase, qKills, qPlay, awakened, gold, stage, stageProg,
                 bType, bProg, bTarget, sideStage, sideProg, bountiesDone,
-                kills, bossKills, dailyDone, extracted, title, titleMask};
+                kills, bossKills, dailyDone, extracted, title, titleMask,
+                sagaCh, sagaStep, sagaPlaced, sagaX, sagaZ};
     }
 
     public static PlayerData fromArray(int[] a) {
@@ -43,6 +45,7 @@ public class PlayerData {
         if (a.length >= 19) { d.gold = a[16]; d.stage = a[17]; d.stageProg = a[18]; }
         if (a.length >= 25) { d.bType = a[19]; d.bProg = a[20]; d.bTarget = a[21]; d.sideStage = a[22]; d.sideProg = a[23]; d.bountiesDone = a[24]; }
         if (a.length >= 31) { d.kills = a[25]; d.bossKills = a[26]; d.dailyDone = a[27]; d.extracted = a[28]; d.title = a[29]; d.titleMask = a[30]; }
+        if (a.length >= 36) { d.sagaCh = a[31]; d.sagaStep = a[32]; d.sagaPlaced = a[33]; d.sagaX = a[34]; d.sagaZ = a[35]; }
         return d;
     }
 }

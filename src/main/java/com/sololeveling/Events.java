@@ -60,7 +60,11 @@ public final class Events {
         if (entity instanceof Monster) {
             d.kills++;
             if (boss) d.bossKills++;
-            if (type == ModEntities.KAMISH) {
+            if (type == ModEntities.ANTARES) {
+                entity.dropStack(new ItemStack(ModItems.KAMISH_SCALE, 8));
+                entity.dropStack(new ItemStack(ModItems.POWER_FRAGMENT, 5));
+                d.gold += 30000;
+            } else if (type == ModEntities.KAMISH) {
                 entity.dropItem(ModItems.ALL.get("kamish_wrath"));
                 entity.dropStack(new ItemStack(ModItems.KAMISH_SCALE, 4));
                 entity.dropStack(new ItemStack(ModItems.ESSENCE_STONE, 5));
@@ -91,6 +95,7 @@ public final class Events {
                 entity.dropStack(new ItemStack(ModItems.ESSENCE_STONE, 1 + w.getRandom().nextInt(2)));
                 if (w.getRandom().nextInt(100) < 30) entity.dropItem(ModItems.POWER_FRAGMENT);
                 Story.progress(player, 4, 1);
+                if (tags.contains("sl_saga")) Saga.onBossKilled(w, entity);
                 if (tags.contains("sl_trial")) {
                     entity.dropStack(new ItemStack(ModItems.POWER_FRAGMENT, 2));
                     entity.dropItem(ModItems.ELIXIR);

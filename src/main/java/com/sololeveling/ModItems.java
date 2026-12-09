@@ -100,6 +100,9 @@ public final class ModItems {
         MONARCH_MAT = mat("monarch", 5, 9, 11, 5, 5f, 0.2f, KAMISH_SCALE);
         armorSet(KNIGHT_SET, KNIGHT_MAT, 45, Rarity.RARE);
         armorSet(MONARCH_SET, MONARCH_MAT, 60, Rarity.EPIC);
+        reg("demon_heart", new Use(8, 1, "Corazón del Rey Demonio: +10 Inteligencia permanente."));
+        reg("dragon_essence", new Use(9, 1, "Esencia del Rey Dragón: +10 Fuerza y +10 Vitalidad permanentes."));
+        reg("antares_spawn_egg", new SpawnEggItem(ModEntities.ANTARES, 0x1a1420, 0xc050ff, new Item.Settings()));
         reg("lycan_spawn_egg", new SpawnEggItem(ModEntities.LYCAN, 0x6a6a72, 0xffd23a, new Item.Settings()));
         reg("baran_spawn_egg", new SpawnEggItem(ModEntities.BARAN, 0x3a1a2a, 0xffd000, new Item.Settings()));
         reg("kamish_spawn_egg", new SpawnEggItem(ModEntities.KAMISH, 0x7a1616, 0xffe14a, new Item.Settings()));
@@ -227,6 +230,17 @@ public final class ModItems {
                         Market.give(p, "power_fragment", 1);
                         Fx.msg(p, "¡Caja bendita! Has obtenido un Fragmento de Poder.");
                     }
+                }
+                case 8 -> {
+                    d.intel += 10;
+                    Leveling.applyStats(p);
+                    Fx.title(p, Text.literal("+10 INTELIGENCIA").formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD), Text.empty(), 5, 40, 10);
+                }
+                case 9 -> {
+                    d.str += 10;
+                    d.vit += 10;
+                    Leveling.applyStats(p);
+                    Fx.title(p, Text.literal("+10 FUERZA · +10 VITALIDAD").formatted(Formatting.GOLD, Formatting.BOLD), Text.empty(), 5, 40, 10);
                 }
                 case 7 -> {
                     used = Mobs.summonKamish(p);
