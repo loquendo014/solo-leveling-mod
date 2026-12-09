@@ -7,6 +7,7 @@ public class PlayerData {
     public int questDay = -1, questDone = 0, qMoveBase = 0, qJumpBase = 0, qKills = 0, qPlay = 0;
     public int awakened = 0;
     public int gold = 0, stage = 0, stageProg = 0;
+    public int bType = 0, bProg = 0, bTarget = 0, sideStage = 0, sideProg = 0, bountiesDone = 0;
 
     public int need() {
         return 30 + level * 20 + level * level / 2;
@@ -26,7 +27,8 @@ public class PlayerData {
 
     public int[] toArray() {
         return new int[]{level, xp, points, str, vit, agi, per, intel, mana,
-                questDay, questDone, qMoveBase, qJumpBase, qKills, qPlay, awakened, gold, stage, stageProg};
+                questDay, questDone, qMoveBase, qJumpBase, qKills, qPlay, awakened, gold, stage, stageProg,
+                bType, bProg, bTarget, sideStage, sideProg, bountiesDone};
     }
 
     public static PlayerData fromArray(int[] a) {
@@ -37,6 +39,7 @@ public class PlayerData {
         d.mana = a[8]; d.questDay = a[9]; d.questDone = a[10]; d.qMoveBase = a[11];
         d.qJumpBase = a[12]; d.qKills = a[13]; d.qPlay = a[14]; d.awakened = a[15];
         if (a.length >= 19) { d.gold = a[16]; d.stage = a[17]; d.stageProg = a[18]; }
+        if (a.length >= 25) { d.bType = a[19]; d.bProg = a[20]; d.bTarget = a[21]; d.sideStage = a[22]; d.sideProg = a[23]; d.bountiesDone = a[24]; }
         return d;
     }
 }

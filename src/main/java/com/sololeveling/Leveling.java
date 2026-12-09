@@ -89,6 +89,7 @@ public final class Leveling {
                     PlayerData d = DataState.of(p);
                     d.awakened = 1;
                     welcome(p);
+                    Structures.ensureOutpost(p);
                 }
                 default -> {
                 }
@@ -102,6 +103,7 @@ public final class Leveling {
         p.sendMessage(Text.literal(" • ").formatted(Formatting.DARK_AQUA).append(Text.literal("Sube de nivel y reparte tus puntos de estadística.").formatted(Formatting.GRAY)), false);
         p.sendMessage(Text.literal(" • ").formatted(Formatting.DARK_AQUA).append(Text.literal("Completa la Misión Diaria... o sufre la Zona de Penalización.").formatted(Formatting.GRAY)), false);
         p.sendMessage(Text.literal(" • ").formatted(Formatting.DARK_AQUA).append(Text.literal("Conquista las Puertas que se abrirán por el mundo.").formatted(Formatting.GRAY)), false);
+        p.sendMessage(Text.literal(" • ").formatted(Formatting.DARK_AQUA).append(Text.literal("Visita el Puesto de la Asociación cercano: contratos, comercio y misiones.").formatted(Formatting.GRAY)), false);
         p.sendMessage(Text.literal(" • ").formatted(Formatting.DARK_AQUA).append(Text.literal("Al llegar al nivel 20 descubrirás tu verdadera clase...").formatted(Formatting.GRAY)), false);
         p.sendMessage(Text.literal(" Pulsa ").formatted(Formatting.GRAY)
                 .append(Text.literal("[K]").formatted(Formatting.YELLOW, Formatting.BOLD))
@@ -281,6 +283,10 @@ public final class Leveling {
         a[S.HP] = (int) p.getMaxHealth();
         a[S.GOLD] = d.gold;
         a[S.STAGE] = d.stage;
+        a[S.BTYPE] = d.bType;
+        a[S.BPROG] = d.bProg;
+        a[S.BTARGET] = d.bTarget;
+        a[S.SIDE] = d.sideStage;
         a[S.SPROG] = d.stage < S.STORY_TYPE.length && S.STORY_TYPE[d.stage] == 1 ? d.level : d.stageProg;
         int[] em = Story.emergency(p);
         if (em != null) {

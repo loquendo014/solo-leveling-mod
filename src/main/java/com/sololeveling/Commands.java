@@ -19,6 +19,18 @@ public final class Commands {
                     Leveling.printStatus(ctx.getSource().getPlayerOrThrow());
                     return 1;
                 })
+                .then(CommandManager.literal("estructuras").executes(ctx -> {
+                    Structures.printNearby(ctx.getSource().getPlayerOrThrow());
+                    return 1;
+                }))
+                .then(CommandManager.literal("npc")
+                        .then(CommandManager.argument("id", IntegerArgumentType.integer(0, 3))
+                                .then(CommandManager.argument("op", IntegerArgumentType.integer(0, 10))
+                                        .executes(ctx -> {
+                                            Npcs.action(ctx.getSource().getPlayerOrThrow(),
+                                                    IntegerArgumentType.getInteger(ctx, "id"), IntegerArgumentType.getInteger(ctx, "op"));
+                                            return 1;
+                                        }))))
                 .then(CommandManager.literal("admin")
                         .requires(src -> src.hasPermissionLevel(2))
                         .then(CommandManager.literal("xp")
@@ -64,6 +76,13 @@ public final class Commands {
                                                     ctx.getSource().sendFeedback(() -> Text.literal("Intervalo de Puertas actualizado.").formatted(Formatting.GREEN), false);
                                                     return 1;
                                                 }))))
+                        .then(CommandManager.literal("puesto").executes(ctx -> {
+                            ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
+                            DataState.get(ctx.getSource().getServer()).structs.removeIf(e -> e[3] == Structures.OUTPOST
+                                    && p.squaredDistanceTo(e[0], e[1], e[2]) < 900 * 900);
+                            Structures.ensureOutpost(p);
+                            return 1;
+                        }))
                         .then(CommandManager.literal("reiniciar")
                                 .executes(ctx -> {
                                     ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();

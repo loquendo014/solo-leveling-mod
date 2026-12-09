@@ -56,6 +56,11 @@ public class SoloLeveling implements ModInitializer {
         });
 
         CommandRegistrationCallback.EVENT.register(Commands::register);
+        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+            if (world.isClient || !entity.getCommandTags().contains("sl_npc")) return net.minecraft.util.ActionResult.PASS;
+            if (hand == net.minecraft.util.Hand.MAIN_HAND && player instanceof ServerPlayerEntity sp) Npcs.talk(sp, Npcs.idOf(entity));
+            return net.minecraft.util.ActionResult.SUCCESS;
+        });
         LOG.info("[Solo Leveling] El Sistema ha despertado.");
     }
 
@@ -82,6 +87,7 @@ public class SoloLeveling implements ModInitializer {
                 Quests.second(p);
                 Story.second(p);
             }
+            Structures.second(server, t);
         }
         if (t % 10 == 0) {
             for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) Leveling.sync(p);

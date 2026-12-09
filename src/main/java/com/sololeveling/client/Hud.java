@@ -17,7 +17,8 @@ public final class Hud {
         int stage = ClientData.get(S.STAGE);
         boolean story = stage >= 0 && stage < S.STORY_TEXT.length;
         boolean em = ClientData.get(S.EM_TARGET) > 0;
-        int h = 39 + (story ? 11 : 0) + (em ? 11 : 0);
+        boolean bounty = ClientData.get(S.BTARGET) > 0 && ClientData.get(S.BTYPE) > 0;
+        int h = 39 + (story ? 11 : 0) + (em ? 11 : 0) + (bounty ? 11 : 0);
         ctx.fill(x - 3, y - 3, x + w + 3, y + h, 0x90000000);
         ctx.fill(x - 3, y - 3, x + w + 3, y - 2, 0xFF2AA8FF);
 
@@ -49,6 +50,13 @@ public final class Hud {
         if (em) {
             String s = "⚠ Emergencia " + ClientData.get(S.EM_PROG) + "/" + ClientData.get(S.EM_TARGET) + " · " + ClientData.get(S.EM_LEFT) + " s";
             ctx.drawTextWithShadow(tr, s, x, ly, 0xFF5555);
+            ly += 11;
+        }
+        if (bounty) {
+            int bt = Math.min(ClientData.get(S.BTYPE), S.BOUNTY_NAMES.length) - 1;
+            int done = Math.min(ClientData.get(S.BPROG), ClientData.get(S.BTARGET));
+            String s = "✦ Contrato: " + S.BOUNTY_NAMES[bt] + " " + done + "/" + ClientData.get(S.BTARGET);
+            ctx.drawTextWithShadow(tr, s, x, ly, done >= ClientData.get(S.BTARGET) ? 0x55FF55 : 0xFFAA00);
         }
     }
 

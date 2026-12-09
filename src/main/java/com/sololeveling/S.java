@@ -7,7 +7,7 @@ public final class S {
             MANA = 9, MMAX = 10, RANK = 11,
             QDIST = 12, QKILL = 13, QJUMP = 14, QDONE = 15,
             SHAD = 16, SHADMAX = 17, CD = 18, // CD .. CD+6
-            HP = 25, GOLD = 26, STAGE = 27, SPROG = 28, EM_LEFT = 29, EM_PROG = 30, EM_TARGET = 31, SIZE = 32;
+            HP = 25, GOLD = 26, STAGE = 27, SPROG = 28, EM_LEFT = 29, EM_PROG = 30, EM_TARGET = 31, BTYPE = 32, BPROG = 33, BTARGET = 34, SIDE = 35, SIZE = 36;
 
     // Objetivos de la misión diaria
     public static final int Q_DIST = 1000, Q_KILL = 20, Q_JUMP = 100;
@@ -47,6 +47,9 @@ public final class S {
             "Daga de Baruka", "Daga del Rey Demonio", "Ira de Kamish"};
     public static final int[] SHOP_PRICE = {40, 40, 400, 120, 250, 150, 1500, 600, 1800, 4500, 12000, 40000};
     public static final int[] SHOP_LEVEL = {1, 1, 10, 1, 5, 1, 10, 5, 20, 40, 60, 90};
+
+    public static final String[] BOUNTY_NAMES = {"Zombis", "Esqueletos", "Arañas", "Creepers", "Endermen", "Brujas",
+            "Hormigas Mutantes", "Saqueadores", "Blazes", "Esqueletos Wither"};
 
     private S() {}
 }

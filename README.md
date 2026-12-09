@@ -44,3 +44,8 @@ Conviértete en el **Jugador**. Mod de Fabric para Minecraft 1.21.1 inspirado en
 - **Bestias con modelo 3D propio y animado**: Hormiga Mutante, Rey Hormiga (alado, invoca hormigas), Cerbero (tres cabezas, aliento de fuego), Coloso de Piedra (golpe sísmico) y Caballero Rojo Sangre (embestida). Huevos de spawn en la pestaña creativa.
 - **Mapas de mazmorra**: cada Puerta te transporta a una arena construida en la dimensión de mazmorras, con 6 temáticas según el rango (Cripta de Piedra, Templo del Desierto, Caverna Helada, Abismo de Pizarra, Fortaleza Infernal, Torre del Demonio). Al vencer al jefe se abre un portal de salida que te devuelve a donde estabas.
 - Nuevos jefes: Coloso de Piedra (D), Igris el Rojo Sangre (B), Cerbero (A), Rey Hormiga (S). Extráelos para conseguir a Igris o a Beru en tu ejército.
+
+## Novedades 1.3
+- **Estructuras** que aparecen mientras exploras: Puesto de la Asociación de Cazadores (con NPCs), Ruinas de Mazmorra (generador de monstruos y cofres), Torre de Vigilancia (centinelas y botín) y Santuario de la Estatua (pisa el altar para iniciar la Prueba del Santuario). `/sistema estructuras` lista las cercanas.
+- **NPCs** (clic derecho): Presidente Go Gun-Hee (contratos de caza), Yoo Jin-Ho (comerciante), Cha Hae-In (cadena de 7 misiones secundarias) y Maestro Herrero (repara y afila hasta Afilado X).
+- **Contratos de caza** con seguimiento en el HUD y recompensas extra cada 5 contratos.

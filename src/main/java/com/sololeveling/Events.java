@@ -53,6 +53,7 @@ public final class Events {
 
         PlayerData d = DataState.of(player);
         EntityType<?> type = entity.getType();
+        Npcs.onKill(player, type);
         Set<String> tags = entity.getCommandTags();
         boolean boss = tags.contains("sl_boss");
 
@@ -75,6 +76,13 @@ public final class Events {
                 entity.dropStack(new ItemStack(ModItems.ESSENCE_STONE, 1 + w.getRandom().nextInt(2)));
                 if (w.getRandom().nextInt(100) < 30) entity.dropItem(ModItems.POWER_FRAGMENT);
                 Story.progress(player, 4, 1);
+                if (tags.contains("sl_trial")) {
+                    entity.dropStack(new ItemStack(ModItems.POWER_FRAGMENT, 2));
+                    entity.dropItem(ModItems.ELIXIR);
+                    d.gold += 1000;
+                    Fx.title(player, Text.literal("PRUEBA SUPERADA").formatted(Formatting.GOLD, Formatting.BOLD),
+                            Text.literal("El dios reconoce tu fe").formatted(Formatting.GRAY), 10, 60, 20);
+                }
             }
             if (direct) d.qKills++;
             Story.progress(player, 0, 1);
