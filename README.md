@@ -47,7 +47,7 @@ Conviértete en el **Jugador**. Mod de Fabric para Minecraft 1.21.1 inspirado en
 
 ## Novedades 1.3
 - **Estructuras** que aparecen mientras exploras: Puesto de la Asociación de Cazadores (con NPCs), Ruinas de Mazmorra (generador de monstruos y cofres), Torre de Vigilancia (centinelas y botín) y Santuario de la Estatua (pisa el altar para iniciar la Prueba del Santuario). `/sistema estructuras` lista las cercanas.
-- **NPCs** (clic derecho): Presidente Go Gun-Hee (contratos de caza), Yoo Jin-Ho (comerciante), Cha Hae-In (cadena de 7 misiones secundarias) y Maestro Herrero (repara y afila hasta Afilado X).
+- **NPCs** (clic derecho): Presidente Kang Dae-Ho (contratos de caza), Mercader Park Min-Jae (comerciante), Cazadora Seo Ha-Rin (cadena de 7 misiones secundarias) y Maestro Herrero (repara y afila hasta Afilado X).
 - **Contratos de caza** con seguimiento en el HUD y recompensas extra cada 5 contratos.
 
 ## Novedades 1.4
@@ -61,10 +61,15 @@ Conviértete en el **Jugador**. Mod de Fabric para Minecraft 1.21.1 inspirado en
 
 ## Novedades 1.5 — La Saga del Monarca
 Seis capítulos de la historia. Cada uno construye una gran estructura bloque a bloque cerca de ti, con su NPC y su jefe. El HUD muestra una flecha y la distancia hasta el objetivo (`/sistema saga`).
-1. **La Doble Mazmorra** (nivel 5): Templo de Cartenon con cúpula, anillo de estatuas y el dios en su trono. NPC: Song Chi-Yul.
-2. **El Castillo del Demonio** (nivel 20): torre de 40 bloques con escalera en espiral, 4 pisos de demonios y Baran en la cima. NPC: Esil Rradiru.
-3. **La Puerta Roja** (nivel 35): mundo helado con agujas de hielo, el gran arco rojo y Baruka con sus elfos. NPC: Han Song-Yi.
-4. **La Isla de Jeju** (nivel 50): nido de hormigas gigante con cámara real y el Rey Hormiga. NPC: Choi Jong-In.
-5. **El Despertar de Kamish** (nivel 70): esqueleto de dragón de huesos sobre cenizas ardientes y su tesoro. NPC: Thomas Andre.
-6. **La Guerra de los Monarcas** (nivel 90): Trono del Monarca con ejército petrificado y Antares, Rey de los Dragones (nuevo modelo). NPC: El Arquitecto.
+1. **La Doble Mazmorra** (nivel 5): Templo de Cartenon con cúpula, anillo de estatuas y el dios en su trono. NPC: Veterano Oh Sung-Taek.
+2. **El Castillo del Demonio** (nivel 20): torre de 40 bloques con escalera en espiral, 4 pisos de demonios y Baran en la cima. NPC: Lirael.
+3. **La Puerta Roja** (nivel 35): mundo helado con agujas de hielo, el gran arco rojo y Baruka con sus elfos. NPC: Sanadora Yoon Ji-Ah.
+4. **La Isla de Jeju** (nivel 50): nido de hormigas gigante con cámara real y el Rey Hormiga. NPC: Maestro de Gremio Kwon.
+5. **El Despertar de Kamish** (nivel 70): esqueleto de dragón de huesos sobre cenizas ardientes y su tesoro. NPC: Marcus Reid.
+6. **La Guerra de los Monarcas** (nivel 90): Trono del Monarca con ejército petrificado y Antares, Rey de los Dragones (nuevo modelo). NPC: El Vigía del Sistema.
 Recompensas: oro, puntos, Corazón del Rey Demonio (+10 INT), Esencia del Rey Dragón (+10 FUE/VIT), dagas legendarias y el conjunto del Monarca.
+
+## Novedades 1.6
+- Los NPCs son ahora personajes originales con cuerpo de jugador, skin propia, objeto en la mano y mirada que te sigue.
+- Nuevo cuartel de la Asociación: edificio de dos alturas con tejado a dos aguas, entreplanta, lámparas colgantes, estandartes, fuente, farolas y bandera.
+- Estructuras de la saga con mucho más detalle: escalinatas, columnas, frontones, braseros, lámparas de cadena, estandartes, contrafuertes, murallas con almenas, pisos amueblados, campamento helado, galerías del nido, armas de cazadores caídos y arcos en el Trono del Monarca.

@@ -53,6 +53,14 @@ public class SoloLeveling implements ModInitializer {
         ServerLivingEntityEvents.ALLOW_DAMAGE.register(Events::allowDamage);
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
             if (entity instanceof MobEntity m && Shadows.isShadow(m)) Shadows.setupGoals(m);
+            if (entity instanceof net.minecraft.entity.passive.VillagerEntity v && v.getCommandTags().contains("sl_npc")) {
+                int id = Npcs.idOf(v);
+                double x = v.getX(), y = v.getY(), z = v.getZ();
+                world.getServer().execute(() -> {
+                    v.discard();
+                    if (id >= 0) Npcs.spawn(world, id, x, y, z);
+                });
+            }
         });
 
         CommandRegistrationCallback.EVENT.register(Commands::register);

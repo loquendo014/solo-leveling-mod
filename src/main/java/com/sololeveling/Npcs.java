@@ -25,8 +25,11 @@ import java.util.Random;
 
 /** NPCs de la Asociación de Cazadores: contratos, comercio, misiones secundarias y herrería. */
 public final class Npcs {
-    public static final String[] NAMES = {"Presidente Go Gun-Hee", "Yoo Jin-Ho", "Cha Hae-In", "Maestro Herrero",
-            "Song Chi-Yul", "Esil Rradiru", "Han Song-Yi", "Choi Jong-In", "Thomas Andre", "El Arquitecto"};
+    public static final String[] NAMES = {"Presidente Kang Dae-Ho", "Mercader Park Min-Jae", "Cazadora Seo Ha-Rin", "Maestro Herrero Bae",
+            "Veterano Oh Sung-Taek", "Lirael, Demonia de la Torre", "Sanadora Yoon Ji-Ah", "Maestro de Gremio Kwon",
+            "Cazador Nacional Marcus Reid", "El Vigía del Sistema"};
+    private static final net.minecraft.item.Item[] HELD = {Items.BOOK, Items.EMERALD, Items.DIAMOND_SWORD, Items.IRON_AXE,
+            Items.IRON_SWORD, Items.BLAZE_ROD, Items.TOTEM_OF_UNDYING, Items.MAP, Items.NETHERITE_AXE, Items.ECHO_SHARD};
     private static final Formatting[] COLORS = {Formatting.GOLD, Formatting.GREEN, Formatting.LIGHT_PURPLE, Formatting.RED,
             Formatting.AQUA, Formatting.DARK_RED, Formatting.WHITE, Formatting.BLUE, Formatting.YELLOW, Formatting.DARK_PURPLE};
     private static final VillagerProfession[] PROF = {VillagerProfession.LIBRARIAN, VillagerProfession.CARTOGRAPHER,
@@ -46,7 +49,7 @@ public final class Npcs {
             new Side("Se han visto Hormigas Mutantes cerca de aquí. Elimina a 8 antes de que formen una colonia.", null, ModEntities.ANT, 8,
                     500, "elixir", 1, "Impresionante. Ni siquiera estás cansado."),
             new Side("El herrero necesita 16 lingotes de hierro para reforzar las armas del gremio.", Items.IRON_INGOT, null, 16,
-                    600, "gate_key", 1, "El Maestro Herrero dice que tienes buen ojo para el acero."),
+                    600, "gate_key", 1, "El Maestro Bae dice que tienes buen ojo para el acero."),
             new Side("Una legión de esqueletos ronda por la noche. Derrota a 20 de ellos.", null, EntityType.SKELETON, 20,
                     800, "power_fragment", 1, "La Asociación ya habla de ti como el cazador que subió de rango E."),
             new Side("Para estudiar las Puertas necesitamos 3 Piedras de Esencia de jefes.", ModItems.ESSENCE_STONE, null, 3,
@@ -54,7 +57,7 @@ public final class Npcs {
             new Side("Un Cerbero ha escapado de una Puerta de rango A. Encuéntralo y acaba con él.", null, ModEntities.CERBERUS, 1,
                     3000, "power_fragment", 2, "Nadie en la Asociación podría haberlo hecho solo."),
             new Side("Dicen que el poder de un Monarca se refleja en las estrellas. Tráeme una Estrella del Nether.", Items.NETHER_STAR, null, 1,
-                    6000, "demon_king_dagger", 1, "Sung... Jin-Woo. Gracias. Ve con cuidado, por favor."),
+                    6000, "demon_king_dagger", 1, "Gracias, Jugador. Ve con cuidado, por favor."),
     };
 
     private static final String[] GOODS = {"2 Diamantes", "Lingote de Netherita", "Tótem de la Inmortalidad", "4 Perlas de Ender",
@@ -65,14 +68,13 @@ public final class Npcs {
     private static final int[] GOODS_PRICE = {300, 2500, 1500, 200, 4000, 400};
 
     public static void spawn(ServerWorld w, int id, double x, double y, double z) {
-        VillagerEntity v = EntityType.VILLAGER.create(w);
+        NpcEntity v = ModEntities.NPC.create(w);
         if (v == null) return;
         v.refreshPositionAndAngles(x, y, z, 0, 0);
         v.setHeadYaw(0);
         v.setBodyYaw(0);
-        v.setVillagerData(v.getVillagerData().withProfession(PROF[id]).withLevel(5));
-        v.setAiDisabled(true);
-        v.setInvulnerable(true);
+        v.setSkin(id);
+        v.equipStack(net.minecraft.entity.EquipmentSlot.MAINHAND, new ItemStack(HELD[id]));
         v.setPersistent();
         v.setCustomName(Text.literal(NAMES[id]).formatted(COLORS[id], Formatting.BOLD));
         v.setCustomNameVisible(true);
@@ -87,7 +89,7 @@ public final class Npcs {
     }
 
     private static boolean near(ServerPlayerEntity p, int id) {
-        return !p.getServerWorld().getEntitiesByClass(VillagerEntity.class, p.getBoundingBox().expand(8),
+        return !p.getServerWorld().getEntitiesByClass(net.minecraft.entity.mob.MobEntity.class, p.getBoundingBox().expand(8),
                 v -> v.getCommandTags().contains("sl_npc_" + id)).isEmpty();
     }
 
@@ -140,7 +142,7 @@ public final class Npcs {
                 }
             }
             case 1 -> {
-                say(p, 1, "¡Hyung-nim! He conseguido unas cosas que te pueden servir. Tienes " + d.gold + " de oro.");
+                say(p, 1, "¡Cazador! He conseguido unas cosas que te pueden servir. Tienes " + d.gold + " de oro.");
                 MutableText row = Text.empty();
                 for (int i = 0; i < GOODS.length; i++) {
                     row.append(btn(GOODS[i] + " · " + GOODS_PRICE[i], 1, i + 1, "Comprar " + GOODS[i] + " por " + GOODS_PRICE[i] + " de oro"));
@@ -247,7 +249,7 @@ public final class Npcs {
                 int i = op - 1;
                 if (i < 0 || i >= GOODS.length || !pay(p, GOODS_PRICE[i])) return;
                 p.getInventory().offerOrDrop(new ItemStack(GOODS_ITEM[i], GOODS_N[i]));
-                say(p, 1, "¡Un placer hacer negocios contigo, hyung-nim!");
+                say(p, 1, "¡Un placer hacer negocios contigo, cazador!");
                 Fx.sound(p, SoundEvents.ENTITY_VILLAGER_YES, 0.7f, 1.2f);
             }
             case 2 -> {
@@ -307,13 +309,13 @@ public final class Npcs {
     public static void onKill(ServerPlayerEntity p, EntityType<?> type) {
         PlayerData d = DataState.of(p);
         if (d.bType > 0 && BOUNTY[d.bType - 1] == type && d.bProg < d.bTarget && ++d.bProg == d.bTarget) {
-            Fx.msg(p, Text.literal("Contrato completado. Vuelve con el Presidente Go Gun-Hee para cobrar.").formatted(Formatting.GOLD));
+            Fx.msg(p, Text.literal("Contrato completado. Vuelve con el Presidente Kang para cobrar.").formatted(Formatting.GOLD));
             Fx.sound(p, SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, 0.8f, 0.6f);
         }
         if (d.sideStage < SIDE.length) {
             Side q = SIDE[d.sideStage];
             if (q.mob() == type && d.sideProg < q.count() && ++d.sideProg == q.count()) {
-                Fx.msg(p, Text.literal("Misión secundaria lista. Vuelve con Cha Hae-In.").formatted(Formatting.LIGHT_PURPLE));
+                Fx.msg(p, Text.literal("Misión secundaria lista. Vuelve con la Cazadora Seo Ha-Rin.").formatted(Formatting.LIGHT_PURPLE));
             }
         }
     }

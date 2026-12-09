@@ -25,7 +25,12 @@ public final class ModEntities {
         return t;
     }
 
+    public static EntityType<NpcEntity> NPC;
+
     public static void init() {
+        NPC = Registry.register(Registries.ENTITY_TYPE, Identifier.of(SoloLeveling.MOD, "npc"),
+                EntityType.Builder.<NpcEntity>create(NpcEntity::new, SpawnGroup.MISC).dimensions(0.6f, 1.8f).maxTrackingRange(10).build("npc"));
+        FabricDefaultAttributeRegistry.register(NPC, NpcEntity.attributes());
         ANT = reg("ant", 1.1f, 0.9f, false, 24, 5, 0.32, 4, 0.2, 1.0);
         ANT_KING = reg("ant_king", 1.1f, 0.9f, false, 300, 14, 0.36, 12, 0.7, 2.2);
         CERBERUS = reg("cerberus", 1.3f, 1.4f, true, 200, 12, 0.33, 8, 0.6, 1.0);

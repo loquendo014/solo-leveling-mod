@@ -147,7 +147,7 @@ public final class Structures {
 
     private static int[] tryPlace(ServerWorld w, ServerPlayerEntity p, int type, int minD, int maxD) {
         boolean saga = type >= SAGA0;
-        int ext = saga ? 24 : 12;
+        int ext = saga || type == OUTPOST ? 24 : 12;
         for (int attempt = 0; attempt < 8; attempt++) {
             double a = RNG.nextDouble() * Math.PI * 2, dist = minD + RNG.nextInt(maxD - minD + 1);
             int x = (int) Math.floor(p.getX() + Math.cos(a) * dist), z = (int) Math.floor(p.getZ() + Math.sin(a) * dist);
@@ -198,52 +198,135 @@ public final class Structures {
     // ------------------------------------------------------------------ edificios
 
     private static void outpost(B b) {
-        b.fill(-7, -5, -7, 7, -1, 7, Blocks.STONE_BRICKS);
-        b.fill(-7, 0, -7, 7, 10, 7, Blocks.AIR);
-        for (int x = -6; x <= 6; x++)
-            for (int z = -6; z <= 6; z++) b.set(x, -1, z, ((x + z) & 1) == 0 ? Blocks.POLISHED_ANDESITE : Blocks.SPRUCE_PLANKS);
-        for (int y = 0; y <= 4; y++)
-            for (int i = -6; i <= 6; i++) {
-                b.set(i, y, -6, Blocks.STONE_BRICKS);
-                b.set(i, y, 6, Blocks.STONE_BRICKS);
-                b.set(-6, y, i, Blocks.STONE_BRICKS);
-                b.set(6, y, i, Blocks.STONE_BRICKS);
+        // Plaza
+        for (int x = -13; x <= 13; x++)
+            for (int z = -10; z <= 14; z++) {
+                b.fill(x, -5, z, x, -1, z, Blocks.STONE_BRICKS);
+                b.fill(x, 0, z, x, 14, z, Blocks.AIR);
+                boolean path = Math.abs(x) <= 1 && z > 6;
+                b.set(x, -1, z, path ? Blocks.POLISHED_ANDESITE : (x + z & 3) == 0 ? Blocks.MOSSY_STONE_BRICKS : Blocks.STONE_BRICKS);
             }
-        for (int y = 0; y <= 5; y++)
-            for (int sx = -6; sx <= 6; sx += 12)
-                for (int sz = -6; sz <= 6; sz += 12) b.set(sx, y, sz, Blocks.SPRUCE_LOG);
-        for (int y = 2; y <= 3; y++)
-            for (int s = -3; s <= 3; s += 6) {
-                b.set(s, y, -6, Blocks.GLASS);
-                b.set(s, y, 6, Blocks.GLASS);
-                b.set(-6, y, s, Blocks.GLASS);
-                b.set(6, y, s, Blocks.GLASS);
+        // Cuartel: 17x13, dos alturas
+        for (int x = -8; x <= 8; x++)
+            for (int z = -6; z <= 6; z++) {
+                b.set(x, -1, z, (x + z & 1) == 0 ? Blocks.POLISHED_ANDESITE : Blocks.SMOOTH_STONE);
+                boolean edge = Math.abs(x) == 8 || Math.abs(z) == 6;
+                if (!edge) continue;
+                boolean post = (Math.abs(x) == 8 && Math.abs(z) == 6) || (Math.abs(z) == 6 && x % 4 == 0) || (Math.abs(x) == 8 && z % 3 == 0);
+                for (int y = 0; y <= 9; y++) {
+                    Block bl = post ? Blocks.STRIPPED_DARK_OAK_LOG : y == 0 ? Blocks.DEEPSLATE_TILES : y == 5 ? Blocks.DARK_OAK_PLANKS : Blocks.SMOOTH_QUARTZ;
+                    b.set(x, y, z, bl);
+                }
             }
-        b.fill(0, 0, 6, 0, 1, 6, Blocks.AIR);
-        b.fill(-7, 5, -7, 7, 5, 7, Blocks.DARK_OAK_PLANKS);
-        b.fill(-5, 6, -5, 5, 6, 5, Blocks.DARK_OAK_PLANKS);
-        b.fill(-3, 7, -3, 3, 7, 3, Blocks.DARK_OAK_PLANKS);
-        b.fill(-1, 8, -1, 1, 8, 1, Blocks.DARK_OAK_PLANKS);
-        b.fill(-7, 4, 7, 7, 4, 7, Blocks.BLUE_WOOL);
-        BlockState lantern = Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true);
-        for (int[] l : new int[][]{{-3, -3}, {3, -3}, {-3, 3}, {3, 3}, {0, 0}}) b.set(l[0], 4, l[1], lantern);
-        b.fill(-5, 0, -5, -1, 2, -5, Blocks.BOOKSHELF);
-        b.fill(1, 0, -5, 1, 1, -5, Blocks.BOOKSHELF);
-        b.fill(-1, 0, -3, 1, 0, -3, Blocks.SPRUCE_PLANKS);
-        b.set(5, 0, -5, Blocks.ANVIL);
-        b.set(4, 0, -5, Blocks.BLAST_FURNACE);
-        b.set(3, 0, -5, Blocks.SMITHING_TABLE);
-        b.set(-5, 0, 1, Blocks.BARREL);
-        b.set(-5, 0, 3, Blocks.BARREL);
-        b.set(-5, 1, 2, Blocks.BARREL);
-        b.set(-5, 0, 2, Blocks.BARREL);
-        b.fill(-1, 0, 0, 1, 0, 4, Blocks.BLUE_CARPET);
-        b.set(5, 0, 5, Blocks.ENCHANTING_TABLE);
-        b.chest(5, 0, 4, "chests/village/village_weaponsmith");
+        // Ventanas altas
+        for (int x = -6; x <= 6; x++) {
+            if (x % 4 == 0) continue;
+            for (int y = 2; y <= 3; y++) {
+                Deco.shaped(b, x, y, -6, Blocks.GLASS_PANE);
+                if (Math.abs(x) > 2) Deco.shaped(b, x, y, 6, Blocks.GLASS_PANE);
+            }
+            for (int y = 6; y <= 8; y++) {
+                Deco.shaped(b, x, y, -6, Blocks.GLASS_PANE);
+                Deco.shaped(b, x, y, 6, Blocks.GLASS_PANE);
+            }
+        }
+        for (int z = -4; z <= 4; z++) {
+            if (z % 3 == 0) continue;
+            for (int y = 2; y <= 3; y++) {
+                Deco.shaped(b, -8, y, z, Blocks.GLASS_PANE);
+                Deco.shaped(b, 8, y, z, Blocks.GLASS_PANE);
+            }
+        }
+        // Puerta doble con marco
+        b.fill(-1, 0, 6, 1, 3, 6, Blocks.AIR);
+        b.fill(-2, 4, 6, 2, 4, 6, Blocks.CHISELED_QUARTZ_BLOCK);
+        Deco.banner(b, -2, 3, 7, Blocks.BLUE_WALL_BANNER, net.minecraft.util.math.Direction.SOUTH);
+        Deco.banner(b, 2, 3, 7, Blocks.BLUE_WALL_BANNER, net.minecraft.util.math.Direction.SOUTH);
+        // Escalinata de entrada
+        for (int x = -2; x <= 2; x++) Deco.stairs(b, x, -1, 7, Blocks.STONE_BRICK_STAIRS, net.minecraft.util.math.Direction.NORTH, false);
+        // Tejado a dos aguas
+        for (int k = 0; k <= 6; k++) {
+            for (int x = -9; x <= 9; x++) {
+                Deco.stairs(b, x, 10 + k, -7 + k, Blocks.DEEPSLATE_TILE_STAIRS, net.minecraft.util.math.Direction.SOUTH, false);
+                Deco.stairs(b, x, 10 + k, 7 - k, Blocks.DEEPSLATE_TILE_STAIRS, net.minecraft.util.math.Direction.NORTH, false);
+                if (k > 0) {
+                    b.set(x, 10 + k - 1, -7 + k, Blocks.DEEPSLATE_TILES);
+                    b.set(x, 10 + k - 1, 7 - k, Blocks.DEEPSLATE_TILES);
+                }
+            }
+            for (int z = -6 + k; z <= 6 - k; z++) {
+                b.set(-8, 10 + k, z, Blocks.SMOOTH_QUARTZ);
+                b.set(8, 10 + k, z, Blocks.SMOOTH_QUARTZ);
+            }
+        }
+        b.fill(-9, 16, 0, 9, 16, 0, Blocks.DEEPSLATE_TILE_SLAB);
+        b.fill(-8, 10, -6, 8, 10, 6, Blocks.AIR);
+        b.fill(-7, 9, -5, 7, 9, 5, Blocks.DARK_OAK_PLANKS);
+        // Entreplanta (balcón interior)
+        for (int x = -7; x <= 7; x++)
+            for (int z = -5; z <= 5; z++)
+                if (Math.abs(x) >= 5 || z <= -3) Deco.slab(b, x, 5, z, Blocks.DARK_OAK_SLAB, false);
+        for (int x = -4; x <= 4; x++) Deco.shaped(b, x, 5, -2, Blocks.DARK_OAK_FENCE);
+        for (int z = -2; z <= 5; z++) {
+            Deco.shaped(b, -4, 5, z, Blocks.DARK_OAK_FENCE);
+            Deco.shaped(b, 4, 5, z, Blocks.DARK_OAK_FENCE);
+        }
+        b.fill(-4, 5, 6, 4, 5, 6, Blocks.SMOOTH_QUARTZ);
+        Deco.chandelier(b, 0, 9, 1, 4, false);
+        Deco.chandelier(b, -6, 9, -4, 2, false);
+        Deco.chandelier(b, 6, 9, -4, 2, false);
+        Deco.chandelier(b, 0, 9, -4, 2, false);
+        // Mostrador del Presidente
+        for (int x = -2; x <= 2; x++) Deco.stairs(b, x, 0, -2, Blocks.DARK_OAK_STAIRS, net.minecraft.util.math.Direction.SOUTH, true);
+        b.set(-2, 1, -2, Blocks.LECTERN);
+        Deco.candles(b, 2, 1, -2, Blocks.WHITE_CANDLE);
+        b.fill(-7, 0, -5, -3, 3, -5, Blocks.BOOKSHELF);
+        b.fill(3, 0, -5, 7, 3, -5, Blocks.BOOKSHELF);
+        Deco.banner(b, 0, 3, -5, Blocks.BLUE_WALL_BANNER, net.minecraft.util.math.Direction.SOUTH);
+        b.set(0, 6, -5, Blocks.CHISELED_BOOKSHELF);
+        // Tienda (oeste) y forja (este)
+        b.set(-7, 0, 0, Blocks.BARREL);
+        b.set(-7, 1, 0, Blocks.BARREL);
+        b.set(-7, 0, 1, Blocks.BARREL);
+        b.set(-7, 0, 4, Blocks.CHEST);
+        b.set(-5, 0, 3, Blocks.CARTOGRAPHY_TABLE);
+        b.set(-7, 0, -1, Blocks.POTTED_FERN);
+        b.set(7, 0, 0, Blocks.ANVIL);
+        b.set(7, 0, 1, Blocks.SMITHING_TABLE);
+        b.set(7, 0, 2, Blocks.BLAST_FURNACE);
+        b.set(7, 1, 2, Blocks.BLAST_FURNACE);
+        b.set(7, 0, 3, Blocks.GRINDSTONE);
+        b.set(5, 0, 4, Blocks.ENCHANTING_TABLE);
+        b.chest(7, 0, 4, "chests/village/village_weaponsmith");
+        b.set(-7, 0, -4, Blocks.POTTED_BLUE_ORCHID);
+        b.set(7, 0, -4, Blocks.POTTED_BLUE_ORCHID);
+        b.fill(-1, 0, -1, 1, 0, 5, Blocks.BLUE_CARPET);
+        // Exterior: farolas, fuente, setos y bandera
+        for (int[] l : new int[][]{{-4, 9}, {4, 9}, {-11, -3}, {11, -3}, {-4, 13}, {4, 13}}) {
+            b.set(l[0], 0, l[1], Blocks.POLISHED_ANDESITE);
+            Deco.shaped(b, l[0], 1, l[1], Blocks.DARK_OAK_FENCE);
+            Deco.shaped(b, l[0], 2, l[1], Blocks.DARK_OAK_FENCE);
+            b.set(l[0], 3, l[1], Blocks.LANTERN);
+        }
+        for (int x = -10; x <= -7; x++)
+            for (int z = 9; z <= 12; z++) b.set(x, 0, z, (x == -10 || x == -7 || z == 9 || z == 12) ? Blocks.STONE_BRICK_WALL : Blocks.WATER);
+        for (int x = -10; x <= -7; x++)
+            for (int z = 9; z <= 12; z++) if (x == -10 || x == -7 || z == 9 || z == 12) Deco.shaped(b, x, 0, z, Blocks.STONE_BRICK_WALL);
+        b.set(-9, -1, 10, Blocks.SEA_LANTERN);
+        for (int x = 7; x <= 11; x++)
+            for (int z = 9; z <= 11; z++) if ((x + z) % 2 == 0) Deco.leaves(b, x, 0, z, Blocks.AZALEA_LEAVES);
+        b.set(9, 0, 13, Blocks.FLOWERING_AZALEA);
+        for (int y = 0; y <= 8; y++) Deco.shaped(b, 11, y, 7, Blocks.IRON_BARS);
+        b.set(11, 9, 7, Blocks.GOLD_BLOCK);
+        for (int y = 6; y <= 8; y++) b.set(12, y, 7, Blocks.BLUE_WOOL);
+        b.set(13, 7, 7, Blocks.BLUE_WOOL);
+        b.set(13, 8, 7, Blocks.WHITE_WOOL);
+        for (int x = -11; x <= -9; x++) Deco.stairs(b, x, 0, 3, Blocks.DARK_OAK_STAIRS, net.minecraft.util.math.Direction.SOUTH, false);
+        for (int x = 9; x <= 11; x++) Deco.stairs(b, x, 0, 3, Blocks.DARK_OAK_STAIRS, net.minecraft.util.math.Direction.SOUTH, false);
         Npcs.spawn(b.w, 0, b.ox + 0.5, b.oy, b.oz - 3.5);
-        Npcs.spawn(b.w, 1, b.ox - 3.5, b.oy, b.oz + 2.5);
-        Npcs.spawn(b.w, 2, b.ox + 3.5, b.oy, b.oz + 2.5);
-        Npcs.spawn(b.w, 3, b.ox + 4.5, b.oy, b.oz - 3.5);
+        Npcs.spawn(b.w, 1, b.ox - 5.5, b.oy, b.oz + 1.5);
+        Npcs.spawn(b.w, 2, b.ox + 3.5, b.oy, b.oz + 3.5);
+        Npcs.spawn(b.w, 3, b.ox + 5.5, b.oy, b.oz + 1.5);
     }
 
     private static void ruins(B b) {

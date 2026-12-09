@@ -67,7 +67,7 @@ public final class S {
     public static final String[] SAGA_GOAL = {"Pisa el altar y supera la prueba de las estatuas", "Sube a la cima de la torre y derrota a Baran",
             "Cruza el arco rojo y derrota a Baruka", "Entra en el nido y mata al Rey Hormiga", "Acércate al esqueleto y derrota a Kamish",
             "Siéntate en el trono y derrota a Antares"};
-    public static final String[] SAGA_NPC = {"Song Chi-Yul", "Esil Rradiru", "Han Song-Yi", "Choi Jong-In", "Thomas Andre", "El Arquitecto"};
+    public static final String[] SAGA_NPC = {"Veterano Oh", "Lirael", "Sanadora Yoon", "Maestro Kwon", "Marcus Reid", "El Vigía del Sistema"};
 
     private S() {}
 }

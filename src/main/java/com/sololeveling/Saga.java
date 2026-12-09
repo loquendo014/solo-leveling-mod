@@ -48,7 +48,7 @@ public final class Saga {
             {"Hace años, varios cazadores de rango S dieron su vida para matar a Kamish. Estos son sus huesos.",
                     "Pero su maná no se ha apagado. Sus cenizas todavía arden.",
                     "Si te acercas al esqueleto, despertará. Demuéstrame que eres más fuerte que nosotros."},
-            {"Has llegado muy lejos, Jugador. El Sistema que construí ha encontrado a su verdadero dueño.",
+            {"Has llegado muy lejos, Jugador. Llevo siglos vigilando este Sistema, esperando a su verdadero dueño.",
                     "Los Monarcas se acercan, liderados por Antares, el Rey de los Dragones.",
                     "Siéntate en el trono y reclama lo que es tuyo. Tu ejército te está esperando."},
     };

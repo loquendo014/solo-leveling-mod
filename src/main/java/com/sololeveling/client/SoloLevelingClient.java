@@ -52,6 +52,7 @@ public class SoloLevelingClient implements ClientModInitializer {
         });
 
         ModelDefs.registerAll();
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.sololeveling.ModEntities.NPC, NpcRenderer::new);
         HudRenderCallback.EVENT.register((ctx, tickCounter) -> Hud.render(ctx));
     }
 }
