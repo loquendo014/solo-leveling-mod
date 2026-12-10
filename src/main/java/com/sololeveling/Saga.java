@@ -119,17 +119,27 @@ public final class Saga {
         int c = d.sagaCh;
         if (d.sagaPlaced == 0) {
             if (d.level < S.SAGA_LEVEL[c] || t % 200 != 0) return;
-            int[] e = Structures.placeSaga(w, p, Structures.SAGA0 + c);
-            if (e == null) return;
-            d.sagaPlaced = 1;
-            d.sagaX = e[0];
-            d.sagaZ = e[2];
+            double a = RNG.nextDouble() * Math.PI * 2, dist = 260 + RNG.nextInt(160);
+            d.sagaX = (int) (p.getX() + Math.cos(a) * dist);
+            d.sagaZ = (int) (p.getZ() + Math.sin(a) * dist);
+            d.sagaPlaced = 2;
             d.sagaStep = 0;
             Fx.title(p, Text.literal("CAPÍTULO " + (c + 1)).formatted(Formatting.AQUA, Formatting.BOLD),
                     Text.literal(S.SAGA_TITLE[c]).formatted(Formatting.WHITE), 15, 70, 20);
             Fx.sound(p, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1f, 0.6f);
-            Fx.msg(p, Text.literal("Ha comenzado un nuevo capítulo de la saga. Sigue la flecha del HUD y habla con ").formatted(Formatting.WHITE)
+            Fx.msg(p, Text.literal("Ha comenzado un nuevo capítulo de la saga. Viaja siguiendo la flecha del HUD (" + d.sagaX + " " + d.sagaZ + ") y habla con ").formatted(Formatting.WHITE)
                     .append(Text.literal(Npcs.NAMES[4 + c]).formatted(Formatting.AQUA, Formatting.BOLD)).append(Text.literal(".").formatted(Formatting.WHITE)));
+            return;
+        }
+        if (d.sagaPlaced == 2) {
+            if (t % 100 != 0) return;
+            int[] e = Structures.buildSaga(w, Structures.SAGA0 + c, d.sagaX, d.sagaZ);
+            if (e != null) {
+                d.sagaX = e[0];
+                d.sagaZ = e[2];
+                d.sagaPlaced = 1;
+                Leveling.sync(p);
+            }
             return;
         }
         int[] e = Structures.find(server, Structures.SAGA0 + c, d.sagaX, d.sagaZ);
@@ -352,6 +362,7 @@ public final class Saga {
         Fx.msg(p, Text.literal("Saga · Capítulo " + (c + 1) + "/" + CH + ": " + S.SAGA_TITLE[c]).formatted(Formatting.AQUA, Formatting.BOLD));
         if (d.level < S.SAGA_LEVEL[c]) p.sendMessage(Text.literal("   Requiere nivel " + S.SAGA_LEVEL[c]).formatted(Formatting.GRAY), false);
         else if (d.sagaPlaced == 0) p.sendMessage(Text.literal("   El Sistema está buscando la ubicación...").formatted(Formatting.GRAY), false);
+        else if (d.sagaPlaced == 2) p.sendMessage(Text.literal("   Viaja hasta " + d.sagaX + " " + d.sagaZ + ". La estructura aparecerá cuando te acerques.").formatted(Formatting.GRAY), false);
         else p.sendMessage(Text.literal("   " + (d.sagaStep == 0 ? "Habla con " + Npcs.NAMES[4 + c] : S.SAGA_GOAL[c])
                 + " · " + d.sagaX + " " + d.sagaZ).formatted(Formatting.GRAY), false);
     }

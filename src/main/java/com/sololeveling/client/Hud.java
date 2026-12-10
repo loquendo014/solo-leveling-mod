@@ -65,7 +65,7 @@ public final class Hud {
                 float rel = net.minecraft.util.math.MathHelper.wrapDegrees(target - mc.player.getYaw());
                 String[] arrows = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
                 String arrow = arrows[Math.floorMod(Math.round(rel / 45f), 8)];
-                String goal = ClientData.get(S.SAGA_STEP) == 0 ? "Habla con " + S.SAGA_NPC[sc] : S.SAGA_GOAL[sc];
+                String goal = ClientData.get(S.SAGA_PL) == 2 ? "Viaja a: " + S.SAGA_TITLE[sc] : ClientData.get(S.SAGA_STEP) == 0 ? "Habla con " + S.SAGA_NPC[sc] : S.SAGA_GOAL[sc];
                 s = "⚔ " + goal + "  " + arrow + " " + dist + "m";
             }
             ctx.drawTextWithShadow(tr, tr.trimToWidth(s, w), x, ly, 0x55FFFF);

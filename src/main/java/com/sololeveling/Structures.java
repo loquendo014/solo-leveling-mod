@@ -104,6 +104,8 @@ public final class Structures {
 
     // ------------------------------------------------------------------ ciclo
 
+    private static final int REGION = 384;
+
     public static void second(MinecraftServer server, int t) {
         ServerWorld w = server.getOverworld();
         // Santuarios: activar la prueba al pisar el altar
@@ -118,26 +120,218 @@ public final class Structures {
                 }
             }
         }
-        if (t % 400 != 0) return;
+        if (t % 100 == 0) scan(server, w);
+    }
+
+    private static int radius(int type) {
+        return switch (type) {
+            case OUTPOST -> 17;
+            case RUINS -> 8;
+            case TOWER -> 6;
+            case SHRINE -> 10;
+            case SAGA0 + 5 -> 22;
+            default -> 19;
+        };
+    }
+
+    /** Coloca estructuras por regiones del mapa, solo en zonas nunca exploradas y fuera de la vista. */
+    private static void scan(MinecraftServer server, ServerWorld w) {
+        DataState st = DataState.get(server);
+        BlockPos spawn = w.getSpawnPos();
+        int srx = Math.floorDiv(spawn.getX(), REGION), srz = Math.floorDiv(spawn.getZ(), REGION);
         for (ServerPlayerEntity p : w.getPlayers()) {
-            if (p.isSpectator() || DataState.of(p).awakened == 0) continue;
-            if (!near(server, p.getX(), p.getZ(), 900, OUTPOST)) {
-                tryPlace(w, p, OUTPOST, 25, 45);
-                continue;
-            }
-            if (near(server, p.getX(), p.getZ(), 220, -1) || RNG.nextInt(100) >= 45) continue;
-            int r = RNG.nextInt(100);
-            tryPlace(w, p, r < 45 ? RUINS : r < 75 ? TOWER : SHRINE, 70, 105);
+            int prx = Math.floorDiv((int) p.getX(), REGION), prz = Math.floorDiv((int) p.getZ(), REGION);
+            for (int dx = -1; dx <= 1; dx++)
+                for (int dz = -1; dz <= 1; dz++) {
+                    int rx = prx + dx, rz = prz + dz;
+                    long key = ((long) rx << 32) ^ (rz & 0xffffffffL);
+                    if (st.regions.contains(key)) continue;
+                    Random r = new Random(w.getSeed() ^ (key * 0x9E3779B97F4A7C15L));
+                    boolean spawnRegion = rx == srx && rz == srz;
+                    int roll = r.nextInt(100);
+                    int type = spawnRegion ? OUTPOST : roll < 12 ? OUTPOST : roll < 38 ? RUINS : roll < 56 ? TOWER : roll < 70 ? SHRINE : -1;
+                    int cx, cz;
+                    if (spawnRegion) {
+                        double a = r.nextDouble() * Math.PI * 2, dist = 140 + r.nextInt(60);
+                        cx = spawn.getX() + (int) (Math.cos(a) * dist);
+                        cz = spawn.getZ() + (int) (Math.sin(a) * dist);
+                    } else {
+                        cx = rx * REGION + 64 + r.nextInt(REGION - 128);
+                        cz = rz * REGION + 64 + r.nextInt(REGION - 128);
+                    }
+                    if (type < 0) {
+                        st.regions.add(key);
+                        st.markDirty();
+                        continue;
+                    }
+                    int rad = radius(type);
+                    if (!loaded(w, cx, cz, rad + 8) || playerNear(w, cx, cz, 72)) continue;
+                    st.regions.add(key);
+                    st.markDirty();
+                    if (!wild(w, cx, cz, rad)) continue;
+                    int[] spot = findSpot(w, cx, cz, rad, 4, 32, r);
+                    if (spot != null) build(w, type, spot);
+                }
         }
     }
 
-    public static void ensureOutpost(ServerPlayerEntity p) {
-        if (p.getWorld() != p.getServer().getOverworld()) return;
-        if (!near(p.getServer(), p.getX(), p.getZ(), 900, OUTPOST)) tryPlace(p.getServerWorld(), p, OUTPOST, 25, 40);
+    static boolean loaded(ServerWorld w, int x, int z, int ext) {
+        for (int ex = -ext; ex <= ext; ex += ext)
+            for (int ez = -ext; ez <= ext; ez += ext)
+                if (w.getChunkManager().getWorldChunk((x + ex) >> 4, (z + ez) >> 4) == null) return false;
+        return true;
     }
 
-    public static int[] placeSaga(ServerWorld w, ServerPlayerEntity p, int type) {
-        return tryPlace(w, p, type, 60, 95);
+    static boolean playerNear(ServerWorld w, int x, int z, double r) {
+        for (ServerPlayerEntity p : w.getPlayers()) {
+            double dx = p.getX() - x, dz = p.getZ() - z;
+            if (dx * dx + dz * dz < r * r) return true;
+        }
+        return false;
+    }
+
+    /** Zona sin explorar: ningún jugador ha pasado tiempo en esos chunks. */
+    static boolean wild(ServerWorld w, int x, int z, int ext) {
+        for (int ex = -ext; ex <= ext; ex += ext)
+            for (int ez = -ext; ez <= ext; ez += ext) {
+                net.minecraft.world.chunk.WorldChunk c = w.getChunkManager().getWorldChunk((x + ex) >> 4, (z + ez) >> 4);
+                if (c == null || c.getInhabitedTime() > 2400) return false;
+            }
+        return true;
+    }
+
+    /** Busca el punto más llano cerca de (x, z). Devuelve {x, y, z} o null. */
+    static int[] findSpot(ServerWorld w, int x, int z, int rad, int maxRange, int search, Random r) {
+        int[] best = null;
+        int bestRange = Integer.MAX_VALUE;
+        for (int i = 0; i < 12; i++) {
+            int cx = i == 0 ? x : x + r.nextInt(search * 2 + 1) - search;
+            int cz = i == 0 ? z : z + r.nextInt(search * 2 + 1) - search;
+            if (!loaded(w, cx, cz, rad)) continue;
+            int top = w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, cx, cz);
+            if (!w.getBlockState(new BlockPos(cx, top - 1, cz)).getFluidState().isEmpty()) continue;
+            List<Integer> hs = new ArrayList<>();
+            boolean wet = false;
+            for (int sx = -rad; sx <= rad; sx += 4)
+                for (int sz = -rad; sz <= rad; sz += 4) {
+                    if (sx * sx + sz * sz > rad * rad) continue;
+                    int h = w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, cx + sx, cz + sz);
+                    if (!w.getBlockState(new BlockPos(cx + sx, h - 1, cz + sz)).getFluidState().isEmpty()) wet = true;
+                    hs.add(h);
+                }
+            if (wet && maxRange < 99) continue;
+            hs.sort(Integer::compare);
+            int range = hs.get(hs.size() - 1) - hs.get(0) + (wet ? 6 : 0);
+            if (range < bestRange) {
+                bestRange = range;
+                best = new int[]{cx, hs.get(hs.size() / 2), cz};
+            }
+        }
+        return best != null && bestRange <= maxRange ? best : null;
+    }
+
+    private static BlockState surface(ServerWorld w, int x, int z) {
+        int top = w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+        BlockState s = w.getBlockState(new BlockPos(x, top - 1, z));
+        Block bl = s.getBlock();
+        if (bl == Blocks.GRASS_BLOCK || bl == Blocks.SAND || bl == Blocks.RED_SAND || bl == Blocks.SNOW_BLOCK || bl == Blocks.PODZOL
+                || bl == Blocks.MYCELIUM || bl == Blocks.COARSE_DIRT || bl == Blocks.STONE || bl == Blocks.TERRACOTTA || bl == Blocks.MUD)
+            return s;
+        return Blocks.GRASS_BLOCK.getDefaultState();
+    }
+
+    /** Prepara el terreno: rellena por debajo, despeja por encima y suaviza los bordes con pendientes naturales. */
+    static void prepare(B b, int r, int h) {
+        ServerWorld w = b.w;
+        BlockState surf = surface(w, b.ox, b.oz);
+        Block sb = surf.getBlock();
+        BlockState fillS = (sb == Blocks.SAND ? Blocks.SANDSTONE : sb == Blocks.RED_SAND ? Blocks.RED_SANDSTONE
+                : sb == Blocks.STONE || sb == Blocks.TERRACOTTA ? sb : Blocks.DIRT).getDefaultState();
+        BlockState air = Blocks.AIR.getDefaultState();
+        BlockPos.Mutable m = new BlockPos.Mutable();
+        int blend = 6;
+        for (int x = -r - blend; x <= r + blend; x++)
+            for (int z = -r - blend; z <= r + blend; z++) {
+                double d = Math.sqrt(x * x + z * z);
+                if (d > r + blend) continue;
+                int gx = b.ox + x, gz = b.oz + z;
+                int ground = w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, gx, gz) - b.oy;
+                int target = d <= r + 0.5 ? 0 : (int) Math.round(d - r);
+                if (ground > target) {
+                    int to = Math.min(ground, Math.max(h, target) + 30);
+                    for (int y = target; y <= to; y++) {
+                        m.set(gx, b.oy + y, gz);
+                        if (!w.getBlockState(m).isAir()) w.setBlockState(m, air, Block.NOTIFY_LISTENERS);
+                    }
+                    w.setBlockState(m.set(gx, b.oy + target - 1, gz), surf, Block.NOTIFY_LISTENERS);
+                } else if (ground < -target) {
+                    for (int y = ground; y < -target - 1; y++) w.setBlockState(m.set(gx, b.oy + y, gz), fillS, Block.NOTIFY_LISTENERS);
+                    w.setBlockState(m.set(gx, b.oy - target - 1, gz), surf, Block.NOTIFY_LISTENERS);
+                } else if (d <= r + 0.5) {
+                    w.setBlockState(m.set(gx, b.oy - 1, gz), surf, Block.NOTIFY_LISTENERS);
+                }
+                if (d <= r + 0.5) {
+                    for (int y = 0; y <= h; y++) {
+                        m.set(gx, b.oy + y, gz);
+                        if (!w.getBlockState(m).isAir()) w.setBlockState(m, air, Block.NOTIFY_LISTENERS);
+                    }
+                    for (int y = -2; y >= -14; y--) {
+                        BlockState s = w.getBlockState(m.set(gx, b.oy + y, gz));
+                        if (!s.isAir() && s.getFluidState().isEmpty() && !s.isReplaceable()) break;
+                        w.setBlockState(m, fillS, Block.NOTIFY_LISTENERS);
+                    }
+                }
+            }
+    }
+
+    /** Construye una estructura en el punto dado y la registra. */
+    static int[] build(ServerWorld w, int type, int[] spot) {
+        int x = spot[0], y = spot[1], z = spot[2];
+        B b = new B(w, new BlockPos(x, y, z));
+        switch (type) {
+            case OUTPOST -> outpost(b);
+            case RUINS -> ruins(b);
+            case SHRINE -> shrine(b);
+            case TOWER -> tower(b);
+            case SAGA0 -> SagaBuild.cartenon(b);
+            case SAGA0 + 1 -> SagaBuild.castle(b);
+            case SAGA0 + 2 -> SagaBuild.redGate(b);
+            case SAGA0 + 3 -> SagaBuild.anthill(b);
+            case SAGA0 + 4 -> SagaBuild.kamishRuins(b);
+            default -> SagaBuild.throne(b);
+        }
+        if (type >= SAGA0) {
+            int[] np = NPC_POS[type - SAGA0];
+            Npcs.spawn(w, 4 + type - SAGA0, x + np[0] + 0.5, y + np[1], z + np[2] + 0.5);
+        }
+        int[] rec = new int[]{x, y, z, type, 0};
+        list(w.getServer()).add(rec);
+        for (ServerPlayerEntity p : w.getPlayers()) {
+            double dist = Math.sqrt(p.squaredDistanceTo(x, y, z));
+            if (dist > 320 || type >= SAGA0) continue;
+            Fx.msg(p, Text.literal("El Sistema ha detectado: ").formatted(Formatting.WHITE)
+                    .append(Text.literal(NAMES[type]).formatted(Formatting.GOLD, Formatting.BOLD))
+                    .append(Text.literal(" a " + (int) dist + " bloques (" + x + " " + z + ").").formatted(Formatting.YELLOW)));
+            Fx.sound(p, SoundEvents.BLOCK_BEACON_POWER_SELECT, 0.5f, 1.8f);
+        }
+        return rec;
+    }
+
+    /** Solo para administradores: construye un Puesto cerca del jugador. */
+    public static void ensureOutpost(ServerPlayerEntity p) {
+        ServerWorld w = p.getServerWorld();
+        double a = RNG.nextDouble() * Math.PI * 2;
+        int[] spot = findSpot(w, (int) (p.getX() + Math.cos(a) * 40), (int) (p.getZ() + Math.sin(a) * 40), radius(OUTPOST), 99, 16, RNG);
+        if (spot != null) build(w, OUTPOST, spot);
+    }
+
+    /** Intenta construir la estructura de la saga cerca de las coordenadas objetivo. */
+    public static int[] buildSaga(ServerWorld w, int type, int x, int z) {
+        int rad = radius(type);
+        if (!loaded(w, x, z, rad + 8)) return null;
+        if (playerNear(w, x, z, 64) && !playerNear(w, x, z, 28)) return null;
+        int[] spot = findSpot(w, x, z, rad, 99, 40, RNG);
+        return spot == null ? null : build(w, type, spot);
     }
 
     public static int[] find(MinecraftServer s, int type, int x, int z) {
@@ -145,64 +339,13 @@ public final class Structures {
         return null;
     }
 
-    private static int[] tryPlace(ServerWorld w, ServerPlayerEntity p, int type, int minD, int maxD) {
-        boolean saga = type >= SAGA0;
-        int ext = saga || type == OUTPOST ? 24 : 12;
-        for (int attempt = 0; attempt < 8; attempt++) {
-            double a = RNG.nextDouble() * Math.PI * 2, dist = minD + RNG.nextInt(maxD - minD + 1);
-            int x = (int) Math.floor(p.getX() + Math.cos(a) * dist), z = (int) Math.floor(p.getZ() + Math.sin(a) * dist);
-            boolean loaded = true;
-            for (int ex = -ext; ex <= ext && loaded; ex += ext)
-                for (int ez = -ext; ez <= ext && loaded; ez += ext)
-                    loaded = w.isChunkLoaded((x + ex) >> 4, (z + ez) >> 4);
-            if (!loaded) continue;
-            int y = w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
-            if (y <= w.getSeaLevel() - 1 || !w.getBlockState(new BlockPos(x, y - 1, z)).getFluidState().isEmpty()) continue;
-            int lo = y, hi = y;
-            for (int sx = -6; sx <= 6; sx += 6)
-                for (int sz = -6; sz <= 6; sz += 6) {
-                    int h = w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x + sx, z + sz);
-                    lo = Math.min(lo, h);
-                    hi = Math.max(hi, h);
-                }
-            if (!saga && hi - lo > 7) continue;
-            BlockPos o = new BlockPos(x, y, z);
-            B b = new B(w, o);
-            switch (type) {
-                case OUTPOST -> outpost(b);
-                case RUINS -> ruins(b);
-                case SHRINE -> shrine(b);
-                case TOWER -> tower(b);
-                case SAGA0 -> SagaBuild.cartenon(b);
-                case SAGA0 + 1 -> SagaBuild.castle(b);
-                case SAGA0 + 2 -> SagaBuild.redGate(b);
-                case SAGA0 + 3 -> SagaBuild.anthill(b);
-                case SAGA0 + 4 -> SagaBuild.kamishRuins(b);
-                default -> SagaBuild.throne(b);
-            }
-            if (saga) {
-                int[] np = NPC_POS[type - SAGA0];
-                Npcs.spawn(w, 4 + type - SAGA0, x + np[0] + 0.5, y + np[1], z + np[2] + 0.5);
-            }
-            int[] rec = new int[]{x, y, z, type, 0};
-            list(w.getServer()).add(rec);
-            Fx.msg(p, Text.literal("Estructura detectada: ").formatted(Formatting.WHITE)
-                    .append(Text.literal(NAMES[type]).formatted(Formatting.GOLD, Formatting.BOLD))
-                    .append(Text.literal(" en " + x + " " + y + " " + z).formatted(Formatting.YELLOW)));
-            Fx.sound(p, SoundEvents.BLOCK_BEACON_POWER_SELECT, 0.6f, 1.8f);
-            return rec;
-        }
-        return null;
-    }
-
     // ------------------------------------------------------------------ edificios
 
     private static void outpost(B b) {
+        prepare(b, 17, 18);
         // Plaza
         for (int x = -13; x <= 13; x++)
             for (int z = -10; z <= 14; z++) {
-                b.fill(x, -5, z, x, -1, z, Blocks.STONE_BRICKS);
-                b.fill(x, 0, z, x, 14, z, Blocks.AIR);
                 boolean path = Math.abs(x) <= 1 && z > 6;
                 b.set(x, -1, z, path ? Blocks.POLISHED_ANDESITE : (x + z & 3) == 0 ? Blocks.MOSSY_STONE_BRICKS : Blocks.STONE_BRICKS);
             }
@@ -330,13 +473,12 @@ public final class Structures {
     }
 
     private static void ruins(B b) {
+        prepare(b, 8, 8);
         Block[] floor = {Blocks.MOSSY_COBBLESTONE, Blocks.CRACKED_STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS};
         for (int x = -7; x <= 7; x++)
             for (int z = -7; z <= 7; z++) {
-                if (x * x + z * z > 46) continue;
-                b.fill(x, -4, z, x, -2, z, Blocks.COBBLESTONE);
+                if (x * x + z * z > 46 || RNG.nextInt(100) < 20) continue;
                 b.set(x, -1, z, floor[RNG.nextInt(floor.length)]);
-                b.fill(x, 0, z, x, 7, z, Blocks.AIR);
             }
         for (int k = 0; k < 8; k++) {
             double a = k * Math.PI / 4;
@@ -357,10 +499,11 @@ public final class Structures {
     }
 
     private static void tower(B b) {
+        prepare(b, 6, 17);
         for (int x = -5; x <= 5; x++)
             for (int z = -5; z <= 5; z++) {
                 double d = Math.sqrt(x * x + z * z);
-                if (d <= 3.5) b.fill(x, -4, z, x, -1, z, Blocks.STONE_BRICKS);
+                if (d <= 3.5) b.set(x, -1, z, Blocks.STONE_BRICKS);
                 if (d > 4.6) continue;
                 for (int y = 0; y <= 16; y++) {
                     Block bl = Blocks.AIR;
@@ -391,13 +534,12 @@ public final class Structures {
     }
 
     private static void shrine(B b) {
+        prepare(b, 10, 16);
         for (int x = -9; x <= 9; x++)
             for (int z = -9; z <= 9; z++) {
                 double d = Math.sqrt(x * x + z * z);
                 if (d > 8.5) continue;
-                b.fill(x, -4, z, x, -2, z, Blocks.STONE_BRICKS);
                 b.set(x, -1, z, d < 2 ? Blocks.QUARTZ_BRICKS : d > 7 ? Blocks.CHISELED_STONE_BRICKS : (((int) d) % 3 == 0 ? Blocks.SMOOTH_STONE : Blocks.POLISHED_ANDESITE));
-                b.fill(x, 0, z, x, 15, z, Blocks.AIR);
             }
         // Estatua del Dios
         b.fill(-2, 0, -7, 2, 1, -5, Blocks.STONE_BRICKS);

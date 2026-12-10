@@ -14,6 +14,7 @@ public class DataState extends PersistentState {
     private final Map<UUID, PlayerData> players = new HashMap<>();
     public final java.util.List<int[]> structs = new java.util.ArrayList<>();
     public final Map<UUID, java.util.List<String>> army = new HashMap<>();
+    public final java.util.Set<Long> regions = new java.util.HashSet<>();
 
     public static java.util.List<String> armyOf(PlayerEntity p) {
         DataState st = get(p.getServer());
@@ -40,6 +41,7 @@ public class DataState extends PersistentState {
         DataState st = new DataState();
         int[] sa = nbt.getIntArray("structs");
         for (int i = 0; i + 4 < sa.length; i += 5) st.structs.add(new int[]{sa[i], sa[i + 1], sa[i + 2], sa[i + 3], sa[i + 4]});
+        for (long l : nbt.getLongArray("regions")) st.regions.add(l);
         NbtCompound ac = nbt.getCompound("army");
         for (String key : ac.getKeys()) {
             java.util.List<String> l = new java.util.ArrayList<>();
@@ -72,6 +74,7 @@ public class DataState extends PersistentState {
             ac.put(uuid.toString(), nl);
         });
         nbt.put("army", ac);
+        nbt.putLongArray("regions", regions.stream().mapToLong(Long::longValue).toArray());
         return nbt;
     }
 }

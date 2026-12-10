@@ -15,12 +15,7 @@ final class SagaBuild {
 
     /** Explana un círculo: cimientos debajo y aire encima. */
     static void site(Structures.B b, int r, int h, Block base) {
-        for (int x = -r; x <= r; x++)
-            for (int z = -r; z <= r; z++) {
-                if (d(x, z) > r + 0.5) continue;
-                b.fill(x, -6, z, x, -1, z, base);
-                b.fill(x, 0, z, x, h, z, Blocks.AIR);
-            }
+        Structures.prepare(b, r, h);
     }
 
     static void line(Structures.B b, int x1, int y1, int z1, int x2, int y2, int z2, Block bl) {
